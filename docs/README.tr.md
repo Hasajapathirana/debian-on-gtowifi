@@ -13,19 +13,46 @@ Bu proje, **Samsung Galaxy Tab A 8.0 (2019) Wi-Fi (SM-T290 / `gtowifi`)** tablet
 - **Derin Uyku (`s2idle`):** `cpuidle` + `2000 µs` runtime QoS ile uyanıkken reset olmadan, uyku modunda `RPM vmin` derin güç tasarrufu (Güç tuşuna kısa basınca uyku)
 - **USB Ethernet & SSH:** OTG kablosu gerekmeden USB'den tak-çalıştır `172.16.42.1` ağ + DHCP + SSH
 
-## Hızlı Kurulum Özeti
-1. **Bootloader Kilidini Aç:** Geliştirici seçeneklerinden **OEM Kilit Açma**'yı açın; Download Mode (**Ses Açma + Ses Kısma + USB**) üzerinden **Ses Açma**'ya basılı tutup kilidi açın.
-2. **Firmware Çek & Derle:**
+## Kurulum Yöntemleri
+
+Öncelikle Geliştirici Seçenekleri'nden **OEM Kilit Açma**'yı açın ve Download Mode (**Ses Açma + Ses Kısma + USB**) üzerinden **Ses Açma**'ya basılı tutup bootloader kilidini açın.
+
+### Yöntem 1 (En Kolay): Hazır Release Dosyaları ile Tek Seferde Download Mode Kurulumu
+Derleme yapmadan [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gtowifi/releases/latest) sayfasından hazır dosyaları indirip tüm sistemi (`lk2nd` + `/boot` + Debian 13) tek seferde flashlayabilirsiniz:
+
+- **Windows (Odin3 — Tek Dosya):**
+  1. `gtowifi-debian-odin.tar.xz` dosyasını indirip ayıklayın (`gtowifi-debian-odin.tar`).
+  2. Tableti **Download Mode**'a alın (**Ses Açma + Ses Kısma + USB**).
+  3. Odin3'te **AP** slotuna `gtowifi-debian-odin.tar` dosyasını seçip **Start**'a basın.
+- **Linux (Heimdall — Tek Komut):**
+  ```bash
+  xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+  sudo heimdall flash \
+    --BOOT lk2nd-msm8952.img \
+    --CACHE debian-boot-cache.img \
+    --USERDATA debian-rootfs.simg
+  ```
+- **`lk2nd` Fastboot üzerinden (lk2nd zaten kuruluysa):**
+  ```bash
+  xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+  fastboot flash cache debian-boot-cache.img
+  fastboot flash userdata debian-rootfs.simg
+  fastboot reboot
+  ```
+
+### Yöntem 2: Kaynaktan Kendin Derleme
+1. **Firmware Çek & Derle:**
    ```bash
    ./scripts/extract-firmware.sh   # lk2nd fastboot üzerinden tabletin kendi firmware'ini çeker
    ./scripts/build-kernel.sh       # Mainline kernel + JD9367 + s2idle yamalarını derler
    ./scripts/build-debian.sh       # Debian Trixie rootfs + Download Mode/Odin/Fastboot imajlarını üretir
    ```
-3. **Flashla:**
+2. **Flashla:**
    - **Samsung Download Mode'dan (Heimdall):** `./scripts/flash-download-mode.sh` (veya Windows'ta `out/gtowifi-debian-odin.tar` dosyasını Odin AP slotundan flashlayın)
    - **`lk2nd` Fastboot'tan:** `./scripts/flash-fastboot.sh`
-4. **SSH Bağlantısı:**
-   - USB kablosunu PC'ye takın: `ssh debian@172.16.42.1` (şifre: `debian`).
-   - Wi-Fi bağlandıktan sonra yerel ağ IP'si üzerinden de bağlanabilirsiniz.
+
+### SSH ve USB Ethernet Bağlantısı
+- USB kablosunu PC'ye takın: `ssh debian@172.16.42.1` (varsayılan şifre: `debian`).
+- Wi-Fi bağlandıktan sonra yerel ağ IP'si üzerinden de bağlanabilirsiniz.
 
 > **Önemli Uyarı:** Linux içinden asla `/dev/mmcblk0p58` (`boot`) bölümüne doğrudan kernel yazmayın; `lk2nd` bu bölümün ilk 512 KB'ında yaşar. Kernel/DTB güncellemeleri `/boot` (`/dev/mmcblk0p66`, `cache`) üzerinden yapılır.

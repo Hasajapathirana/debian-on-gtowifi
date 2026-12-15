@@ -5,9 +5,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/build"
 OUT_DIR="$ROOT_DIR/out"
 ROOTFS="$BUILD_DIR/debian-rootfs"
-KBUILD_DIR="$BUILD_DIR/kernel-out"
-MOD_DIR="$BUILD_DIR/kernel-modules"
-FW_DIR="$BUILD_DIR/firmware"
+KBUILD_DIR="${KBUILD_DIR:-$BUILD_DIR/kernel-out}"
+MOD_DIR="${MOD_DIR:-$BUILD_DIR/kernel-modules}"
+FW_DIR="${FW_DIR:-$BUILD_DIR/firmware}"
+RELEASE_COMPRESS="${RELEASE_COMPRESS:-0}"
 
 LK2ND_URL="https://github.com/msm8916-mainline/lk2nd/releases/download/23.1/lk2nd-msm8952.img"
 PACKAGES="systemd,systemd-sysv,dbus,udev,kmod,sudo,locales,tzdata,ca-certificates,openssh-server,network-manager,wpasupplicant,wireless-tools,wireless-regdb,iw,rfkill,bluez,udhcpd,zram-tools,e2fsprogs,parted,iproute2,iputils-ping,curl,wget,nano,htop,evtest,usbutils,i2c-tools,alsa-utils,alsa-ucm-conf,pipewire,pipewire-pulse,pipewire-alsa,wireplumber,firmware-qcom-soc,iio-sensor-proxy,polkitd,systemd-timesyncd,xserver-xorg-core,xserver-xorg-input-libinput,xinit,xinput,x11-xserver-utils,libgl1-mesa-dri,mesa-utils,xfce4-session,xfce4-panel,xfwm4,xfdesktop4,xfce4-settings,xfce4-terminal,xfce4-power-manager,xfce4-pulseaudio-plugin,thunar,lightdm,lightdm-gtk-greeter,network-manager-gnome,onboard,at-spi2-core,fonts-dejavu-core,adwaita-icon-theme,mousepad,fastfetch"
@@ -41,7 +42,7 @@ sudo rm -f "$ROOTFS/usr/lib/modules/$KVER/build" "$ROOTFS/usr/lib/modules/$KVER/
 sudo cp -a "$FW_DIR/"* "$ROOTFS/usr/lib/firmware/"
 
 echo "[*] Applying gtowifi system overlay..."
-sudo cp -a "$ROOT_DIR/overlay/"* "$ROOTFS/"
+sudo cp -rP --no-preserve=ownership "$ROOT_DIR/overlay/"* "$ROOTFS/"
 sudo chmod 755 "$ROOTFS/usr/local/sbin/gtowifi-usb-gadget.sh" \
                "$ROOTFS/usr/local/bin/gtowifi-touch-sync" \
                "$ROOTFS/usr/local/bin/rotate-screen" \
@@ -71,8 +72,10 @@ if ! id -u debian >/dev/null 2>&1; then
     useradd -m -s /bin/bash -G sudo,audio,video,render,input,netdev,plugdev,bluetooth debian
 fi
 echo 'debian:debian' | chpasswd
+chown -R debian:debian /home/debian
 echo 'debian ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-debian-nopasswd
 chmod 440 /etc/sudoers.d/90-debian-nopasswd
+ln -sf /run/NetworkManager/resolv.conf /etc/resolv.conf
 
 [ -f /etc/ssh/ssh_host_ed25519_key ] || ssh-keygen -A
 depmod -a $KVER
@@ -121,10 +124,24 @@ echo "[*] Creating Odin-compatible tar archive (boot.img + cache.img + userdata.
 ODIN_STAGE="$BUILD_DIR/odin-stage"
 rm -rf "$ODIN_STAGE"
 mkdir -p "$ODIN_STAGE"
-cp "$OUT_DIR/lk2nd-msm8952.img" "$ODIN_STAGE/boot.img"
-cp "$OUT_DIR/debian-boot-cache.img" "$ODIN_STAGE/cache.img"
-cp "$OUT_DIR/debian-rootfs.simg" "$ODIN_STAGE/userdata.img"
+ln -f "$OUT_DIR/lk2nd-msm8952.img" "$ODIN_STAGE/boot.img"
+ln -f "$OUT_DIR/debian-boot-cache.img" "$ODIN_STAGE/cache.img"
+ln -f "$OUT_DIR/debian-rootfs.simg" "$ODIN_STAGE/userdata.img"
 tar -cf "$OUT_DIR/gtowifi-debian-odin.tar" -C "$ODIN_STAGE" boot.img cache.img userdata.img
 rm -rf "$ODIN_STAGE"
+
+if [ "$RELEASE_COMPRESS" = "1" ]; then
+    echo "[*] Compressing release artifacts with xz -T0..."
+    xz -T0 -k -f "$OUT_DIR/debian-boot-cache.img"
+    xz -T0 -k -f "$OUT_DIR/debian-rootfs.simg"
+    xz -T0 -k -f "$OUT_DIR/gtowifi-debian-odin.tar"
+    (
+        cd "$OUT_DIR"
+        sha256sum lk2nd-msm8952.img \
+                  debian-boot-cache.img.xz \
+                  debian-rootfs.simg.xz \
+                  gtowifi-debian-odin.tar.xz > SHA256SUMS.txt
+    )
+fi
 
 ls -lh "$OUT_DIR"

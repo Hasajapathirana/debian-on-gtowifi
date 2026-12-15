@@ -38,7 +38,41 @@ This guide covers everything from a **stock Samsung Galaxy Tab A 8.0 (2019) Wi-F
 
 ---
 
-## Step 3: Flash `lk2nd` & Extract Your Device Firmware
+## Step 3: Choose Your Installation Method
+
+---
+
+### Method A (Fastest): Prebuilt Release — One-Shot Download Mode / Odin / Heimdall Flash
+If your SM-T290 uses the **`jd9367_wxga_video_txd`** panel, you can skip compiling completely and flash the prebuilt images from [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gtowifi/releases/latest):
+
+1. Download the release files and verify checksums (`sha256sum -c SHA256SUMS.txt`).
+2. Boot the unlocked tablet into **Samsung Download Mode** (Power off → hold **Vol+ + Vol-** + plug USB).
+3. Flash all three partitions (`BOOT` = `lk2nd`, `CACHE` = `/boot`, `USERDATA` = Debian 13 rootfs) in one shot:
+   - **Linux (Heimdall):**
+     ```bash
+     xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+     sudo heimdall flash \
+       --BOOT lk2nd-msm8952.img \
+       --CACHE debian-boot-cache.img \
+       --USERDATA debian-rootfs.simg
+     ```
+   - **Windows (Odin3):**
+     Extract `gtowifi-debian-odin.tar.xz` (e.g. with 7-Zip) to get `gtowifi-debian-odin.tar`, load it into the **AP** slot in Odin3, and click **Start**.
+   - **If `lk2nd` is already installed (`lk2nd` Fastboot):**
+     ```bash
+     xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+     fastboot flash cache debian-boot-cache.img
+     fastboot flash userdata debian-rootfs.simg
+     fastboot reboot
+     ```
+
+> **Troubleshooting `boot` / AVB footer:** If you are coming directly from stock Android and the tablet bounces back to Download Mode or Recovery after flashing `lk2nd`, a stale `AVBf` footer may remain at the end of the 64 MiB `boot` partition. Zeroing `boot` from TWRP (`dd if=/dev/zero of=/dev/block/by-name/boot bs=1M`) before writing `lk2nd-msm8952.img` clears it cleanly.
+
+---
+
+### Method B: Build Everything from Source
+
+#### B.1. Flash `lk2nd` & Extract Your Device Firmware
 If you haven't installed `lk2nd` yet:
 1. Download [`lk2nd-msm8952.img`](https://github.com/msm8916-mainline/lk2nd/releases/download/23.1/lk2nd-msm8952.img) (v23.1+ includes `samsung,gtowifi`).
 2. Boot the tablet into **Samsung Download Mode** (Power off → hold **Vol+ + Vol-** + plug USB).
@@ -53,9 +87,7 @@ If you haven't installed `lk2nd` yet:
    ```
    *(If you already have `apnhlos.img`, `modem.img`, and `persist.img`, place them in `build/firmware-dump/` and run `./scripts/extract-firmware.sh`.)*
 
----
-
-## Step 4: Build Kernel & Debian Images
+#### B.2. Build Kernel & Debian Images
 ```bash
 ./scripts/build-kernel.sh
 ./scripts/build-debian.sh
@@ -66,26 +98,20 @@ This produces all flashable images in `out/`:
 - `out/debian-rootfs.simg` — Android sparse `ext4` Debian rootfs (`USERDATA`)
 - `out/gtowifi-debian-odin.tar` — Odin-compatible `.tar` containing `boot.img`, `cache.img`, and `userdata.img`
 
----
-
-## Step 5: Flash Debian
-
-### Option A: From Samsung Download Mode (Heimdall — All-in-One)
-Boot into Samsung Download Mode (**Vol+ + Vol-** + USB) and run:
-```bash
-./scripts/flash-download-mode.sh
-```
-*(On Windows, load `out/gtowifi-debian-odin.tar` into the **AP** slot of Odin3 and flash.)*
-
-### Option B: From `lk2nd` Fastboot Mode
-If `lk2nd` is already installed, boot into `lk2nd` fastboot and run:
-```bash
-./scripts/flash-fastboot.sh
-```
+#### B.3. Flash Your Built Images
+- **From Samsung Download Mode (Heimdall — All-in-One):**
+  ```bash
+  ./scripts/flash-download-mode.sh
+  ```
+  *(On Windows, load `out/gtowifi-debian-odin.tar` into the **AP** slot of Odin3 and flash.)*
+- **From `lk2nd` Fastboot Mode:**
+  ```bash
+  ./scripts/flash-fastboot.sh
+  ```
 
 ---
 
-## Step 6: First Boot
+## Step 4: First Boot
 - `lk2nd` reads `/extlinux/extlinux.conf` from `cache` (`/dev/mmcblk0p66`) and boots Mainline Linux 7.2.8.
 - On first boot, `gtowifi-resize-root.service` automatically expands `/dev/mmcblk0p69` to fill the full 23.4 GiB `userdata` partition.
 - LightDM automatically logs into **XFCE 4.20** as user `debian` with `onboard` on-screen keyboard ready.

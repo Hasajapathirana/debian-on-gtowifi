@@ -35,21 +35,48 @@ Includes a custom mainline DRM panel driver for the **`jd9367_wxga_video_txd`** 
 
 ---
 
-## Quick Start
+## Installation (Two Methods)
 
-> **Important:** Proprietary Qualcomm firmware blobs (`wcnss.*`, `adsp.*`, `venus.*`, `mba.mbn`, `modem.*`, `WCNSS_qcom_wlan_nv.bin`, `sns.reg`) are **not** redistributed in this repository. You extract them directly from your own device.
+### Method 1: Prebuilt Release — One-Shot Download Mode (Odin / Heimdall)
+No compiling required! Download the ready-to-flash images from the [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gtowifi/releases/latest) page (for `jd9367_wxga_video_txd` units, with all fixes pre-installed):
 
-### 1. Host Prerequisites (Debian/Ubuntu x86_64)
+- **Windows (Odin3 — Single File):**
+  1. Download and extract `gtowifi-debian-odin.tar.xz` → `gtowifi-debian-odin.tar` (contains `boot.img` [`lk2nd`], `cache.img` [`/boot`], and `userdata.img` [Debian rootfs]).
+  2. Boot the unlocked tablet into **Samsung Download Mode** (**Vol+ + Vol-** + USB).
+  3. Load `gtowifi-debian-odin.tar` in Odin3's **AP** slot and click **Start**.
+- **Linux (Heimdall — One Command):**
+  ```bash
+  xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+  sudo heimdall flash \
+    --BOOT lk2nd-msm8952.img \
+    --CACHE debian-boot-cache.img \
+    --USERDATA debian-rootfs.simg
+  ```
+- **From `lk2nd` Fastboot (if `lk2nd` is already installed):**
+  ```bash
+  xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+  fastboot flash cache debian-boot-cache.img
+  fastboot flash userdata debian-rootfs.simg
+  fastboot reboot
+  ```
+
+---
+
+### Method 2: Build from Source
+
+> **Note:** Proprietary Qualcomm firmware blobs (`wcnss.*`, `adsp.*`, `venus.*`, `mba.mbn`, `modem.*`, `WCNSS_qcom_wlan_nv.bin`, `sns.reg`) are **not** committed to this git repository. When building from source, you extract them directly from your own device.
+
+#### 1. Host Prerequisites (Debian/Ubuntu x86_64)
 ```bash
 sudo apt-get update
 sudo apt-get install -y \
   gcc-aarch64-linux-gnu device-tree-compiler bc bison flex libssl-dev libelf-dev \
-  kmod cpio zstd lz4 mmdebstrap arch-test debian-archive-keyring \
+  kmod cpio zstd lz4 xz-utils mmdebstrap arch-test debian-archive-keyring \
   android-sdk-libsparse-utils mkbootimg parted dosfstools e2fsprogs mtools \
   make build-essential heimdall-flash adb fastboot curl git
 ```
 
-### 2. Extract Firmware, Build Kernel & Build Debian Images
+#### 2. Extract Firmware, Build Kernel & Build Debian Images
 ```bash
 git clone https://github.com/Kerem4838/debian-on-gtowifi.git
 cd debian-on-gtowifi
@@ -64,7 +91,7 @@ cd debian-on-gtowifi
 ./scripts/build-debian.sh
 ```
 
-### 3. Flash to SM-T290
+#### 3. Flash to SM-T290
 - **From Samsung Download Mode (Heimdall / Odin — flashes `lk2nd` + Debian in one shot):**
   ```bash
   ./scripts/flash-download-mode.sh
@@ -75,7 +102,9 @@ cd debian-on-gtowifi
   ./scripts/flash-fastboot.sh
   ```
 
-### 4. Connect via USB Ethernet & SSH
+---
+
+### Connect via USB Ethernet & SSH
 Plug the tablet into your PC via USB (no OTG adapter needed). Your PC gets an IP in `172.16.42.0/24` automatically:
 ```bash
 ssh debian@172.16.42.1

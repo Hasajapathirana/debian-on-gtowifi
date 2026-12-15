@@ -31,7 +31,7 @@ Includes a custom mainline DRM panel driver for the **`jd9367_wxga_video_txd`** 
 | **Battery & Charging** | Working | `pmi632-battery` + `pmi632-charger` (USB & AC charging, fuel gauge, thermal) |
 | **USB Gadget Networking** | Working | Built-in USB CDC-ECM (`172.16.42.1/24`) + DHCP (`udhcpd`) + SSH — no OTG adapter required |
 | **Storage & ZRAM** | Working | eMMC HS400 (~282 MB/s): `/boot` on `cache` (`mmcblk0p66`), `/` on `userdata` (`mmcblk0p69`, ~23 GB auto-resized) + 911 MiB LZ4 ZRAM |
-| **Cameras** | Detected | `camss` + `gc8034` / `gc2375h` (`/dev/video0`–`/dev/video5`) |
+| **Cameras** | Partial | `camss` + `gc8034` (rear) / `gc2375h` (front) capture via `libcamera` (`soft_simple` IPA / `gnome-snapshot`), but show a green tint due to missing sensor tuning files (`gc8034.yaml` / `gc2375h.yaml`) |
 
 ---
 
@@ -88,7 +88,9 @@ cd debian-on-gtowifi
 ./scripts/build-kernel.sh
 
 # 3) Build Debian 13 (Trixie) rootfs, boot image, sparse userdata image, and Odin .tar
+#    Optional FLAVOR: xfce (default, tested), gnome (untested), phosh (untested), cli (untested)
 ./scripts/build-debian.sh
+# Example: FLAVOR=gnome ./scripts/build-debian.sh
 ```
 
 #### 3. Flash to SM-T290

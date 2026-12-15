@@ -10,8 +10,43 @@ MOD_DIR="${MOD_DIR:-$BUILD_DIR/kernel-modules}"
 FW_DIR="${FW_DIR:-$BUILD_DIR/firmware}"
 RELEASE_COMPRESS="${RELEASE_COMPRESS:-0}"
 
+FLAVOR="${FLAVOR:-xfce}" # xfce (tested), gnome (untested), phosh (untested), cli (untested)
 LK2ND_URL="https://github.com/msm8916-mainline/lk2nd/releases/download/23.1/lk2nd-msm8952.img"
-PACKAGES="systemd,systemd-sysv,dbus,udev,kmod,sudo,locales,tzdata,ca-certificates,openssh-server,network-manager,wpasupplicant,wireless-tools,wireless-regdb,iw,rfkill,bluez,udhcpd,zram-tools,e2fsprogs,parted,iproute2,iputils-ping,curl,wget,nano,htop,evtest,usbutils,i2c-tools,alsa-utils,alsa-ucm-conf,pipewire,pipewire-pulse,pipewire-alsa,wireplumber,firmware-qcom-soc,iio-sensor-proxy,polkitd,systemd-timesyncd,xserver-xorg-core,xserver-xorg-input-libinput,xinit,xinput,x11-xserver-utils,libgl1-mesa-dri,mesa-utils,xfce4-session,xfce4-panel,xfwm4,xfdesktop4,xfce4-settings,xfce4-terminal,xfce4-power-manager,xfce4-pulseaudio-plugin,thunar,lightdm,lightdm-gtk-greeter,network-manager-gnome,onboard,at-spi2-core,fonts-dejavu-core,adwaita-icon-theme,mousepad,fastfetch"
+BASE_PACKAGES="systemd,systemd-sysv,dbus,udev,kmod,sudo,locales,tzdata,ca-certificates,openssh-server,network-manager,wpasupplicant,wireless-tools,wireless-regdb,iw,rfkill,bluez,udhcpd,zram-tools,e2fsprogs,parted,iproute2,iputils-ping,curl,wget,nano,htop,evtest,usbutils,i2c-tools,alsa-utils,alsa-ucm-conf,pipewire,pipewire-pulse,pipewire-alsa,wireplumber,firmware-qcom-soc,iio-sensor-proxy,polkitd,systemd-timesyncd,fastfetch"
+
+case "$FLAVOR" in
+    xfce)
+        EXTRA_PACKAGES="xserver-xorg-core,xserver-xorg-input-libinput,xinit,xinput,x11-xserver-utils,libgl1-mesa-dri,mesa-utils,xfce4-session,xfce4-panel,xfwm4,xfdesktop4,xfce4-settings,xfce4-terminal,xfce4-power-manager,xfce4-pulseaudio-plugin,thunar,lightdm,lightdm-gtk-greeter,network-manager-gnome,onboard,at-spi2-core,fonts-dejavu-core,adwaita-icon-theme,mousepad"
+        DM_SERVICE="lightdm.service"
+        RAW_SIZE="2300M"
+        SUFFIX=""
+        ;;
+    gnome)
+        EXTRA_PACKAGES="gnome-core,gdm3,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core"
+        DM_SERVICE="gdm3.service"
+        RAW_SIZE="3500M"
+        SUFFIX="-gnome"
+        ;;
+    phosh)
+        EXTRA_PACKAGES="phosh-core,phoc,squeekboard,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core,gnome-console"
+        DM_SERVICE="phosh.service"
+        RAW_SIZE="2800M"
+        SUFFIX="-phosh"
+        ;;
+    cli)
+        EXTRA_PACKAGES=""
+        DM_SERVICE=""
+        RAW_SIZE="1200M"
+        SUFFIX="-cli"
+        ;;
+    *)
+        echo "Unsupported FLAVOR: $FLAVOR (use: xfce, gnome, phosh, cli)" >&2
+        exit 1
+        ;;
+esac
+
+PACKAGES="${BASE_PACKAGES}${EXTRA_PACKAGES:+,$EXTRA_PACKAGES}"
+echo "[*] Building Debian 13 (Trixie) ARM64 flavor: $FLAVOR"
 
 [ -f "$KBUILD_DIR/arch/arm64/boot/Image" ] || { echo "Run scripts/build-kernel.sh first"; exit 1; }
 [ -d "$FW_DIR/wlan/prima" ] || { echo "Run scripts/extract-firmware.sh first"; exit 1; }
@@ -84,7 +119,9 @@ systemctl enable gtowifi-usb-gadget.service
 systemctl enable gtowifi-resize-root.service
 systemctl enable ssh.service
 systemctl enable NetworkManager.service
-systemctl enable lightdm.service
+if [ -n "$DM_SERVICE" ]; then
+    systemctl enable "$DM_SERVICE" || true
+fi
 systemctl enable zramswap.service
 systemctl enable bluetooth.service
 systemctl enable systemd-timesyncd.service
@@ -108,16 +145,19 @@ LABEL debian
     APPEND root=/dev/mmcblk0p69 rootfstype=ext4 rw rootwait console=tty0 loglevel=4 systemd.show_status=true clk_ignore_unused pd_ignore_unused
 EOF
 
-rm -f "$OUT_DIR/debian-boot-cache.img" "$OUT_DIR/debian-rootfs.simg" "$OUT_DIR/gtowifi-debian-odin.tar"
+ROOTFS_SIMG="$OUT_DIR/debian-rootfs${SUFFIX}.simg"
+ODIN_TAR="$OUT_DIR/gtowifi-debian${SUFFIX}-odin.tar"
+
+rm -f "$OUT_DIR/debian-boot-cache.img" "$ROOTFS_SIMG" "$ODIN_TAR"
 truncate -s 128M "$OUT_DIR/debian-boot-cache.img"
 /usr/sbin/mkfs.ext2 -q -L debian-boot -d "$BOOT_TREE" "$OUT_DIR/debian-boot-cache.img"
 
-echo "[*] Building sparse ext4 rootfs image (for Fastboot & Heimdall/Odin)..."
+echo "[*] Building sparse ext4 rootfs image ($FLAVOR, $RAW_SIZE)..."
 RAW_IMG="$BUILD_DIR/debian-rootfs.raw"
 rm -f "$RAW_IMG"
-truncate -s 2300M "$RAW_IMG"
+truncate -s "$RAW_SIZE" "$RAW_IMG"
 sudo /usr/sbin/mkfs.ext4 -q -L debian-root -O ^metadata_csum_seed -d "$ROOTFS" "$RAW_IMG"
-img2simg "$RAW_IMG" "$OUT_DIR/debian-rootfs.simg"
+img2simg "$RAW_IMG" "$ROOTFS_SIMG"
 rm -f "$RAW_IMG"
 
 echo "[*] Creating Odin-compatible tar archive (boot.img + cache.img + userdata.img)..."
@@ -126,21 +166,21 @@ rm -rf "$ODIN_STAGE"
 mkdir -p "$ODIN_STAGE"
 ln -f "$OUT_DIR/lk2nd-msm8952.img" "$ODIN_STAGE/boot.img"
 ln -f "$OUT_DIR/debian-boot-cache.img" "$ODIN_STAGE/cache.img"
-ln -f "$OUT_DIR/debian-rootfs.simg" "$ODIN_STAGE/userdata.img"
-tar -cf "$OUT_DIR/gtowifi-debian-odin.tar" -C "$ODIN_STAGE" boot.img cache.img userdata.img
+ln -f "$ROOTFS_SIMG" "$ODIN_STAGE/userdata.img"
+tar -cf "$ODIN_TAR" -C "$ODIN_STAGE" boot.img cache.img userdata.img
 rm -rf "$ODIN_STAGE"
 
 if [ "$RELEASE_COMPRESS" = "1" ]; then
     echo "[*] Compressing release artifacts with xz -T0..."
     xz -T0 -k -f "$OUT_DIR/debian-boot-cache.img"
-    xz -T0 -k -f "$OUT_DIR/debian-rootfs.simg"
-    xz -T0 -k -f "$OUT_DIR/gtowifi-debian-odin.tar"
+    xz -T0 -k -f "$ROOTFS_SIMG"
+    xz -T0 -k -f "$ODIN_TAR"
     (
         cd "$OUT_DIR"
         sha256sum lk2nd-msm8952.img \
                   debian-boot-cache.img.xz \
-                  debian-rootfs.simg.xz \
-                  gtowifi-debian-odin.tar.xz > SHA256SUMS.txt
+                  "$(basename "$ROOTFS_SIMG").xz" \
+                  "$(basename "$ODIN_TAR").xz" > "SHA256SUMS${SUFFIX}.txt"
     )
 fi
 

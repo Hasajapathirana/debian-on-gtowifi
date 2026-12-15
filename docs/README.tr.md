@@ -11,6 +11,7 @@ Bu proje, **Samsung Galaxy Tab A 8.0 (2019) Wi-Fi (SM-T290 / `gtowifi`)** tablet
 - **Donanım Video:** `qcom-venus` (`/dev/video6` H.264/HEVC/VP8 çözme, `/dev/video7` H.264 kodlama)
 - **Sensörler:** `qcom_smgr` ivmeölçer + yakınlık sensörü (`sns.reg` + `iio-sensor-proxy`)
 - **Derin Uyku (`s2idle`):** `cpuidle` + `2000 µs` runtime QoS ile uyanıkken reset olmadan, uyku modunda `RPM vmin` derin güç tasarrufu (Güç tuşuna kısa basınca uyku)
+- **Kameralar (Kısmi / Partial):** `camss` + arka `gc8034` ve ön `gc2375h` `libcamera` (`soft_simple` IPA / `gnome-snapshot`) ile görüntü veriyor; ancak `gc8034.yaml` / `gc2375h.yaml` renk kalibrasyon dosyaları eksik olduğu için görüntü yeşil tonlu çıkıyor.
 - **USB Ethernet & SSH:** OTG kablosu gerekmeden USB'den tak-çalıştır `172.16.42.1` ağ + DHCP + SSH
 
 ## Kurulum Yöntemleri
@@ -46,6 +47,7 @@ Derleme yapmadan [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gt
    ./scripts/extract-firmware.sh   # lk2nd fastboot üzerinden tabletin kendi firmware'ini çeker
    ./scripts/build-kernel.sh       # Mainline kernel + JD9367 + s2idle yamalarını derler
    ./scripts/build-debian.sh       # Debian Trixie rootfs + Download Mode/Odin/Fastboot imajlarını üretir
+                                   # İsteğe bağlı FLAVOR=xfce (varsayılan, test edildi), gnome / phosh / cli (untested)
    ```
 2. **Flashla:**
    - **Samsung Download Mode'dan (Heimdall):** `./scripts/flash-download-mode.sh` (veya Windows'ta `out/gtowifi-debian-odin.tar` dosyasını Odin AP slotundan flashlayın)

@@ -125,6 +125,11 @@ ssh debian@172.16.42.1
 - **[Türkçe Kurulum ve Kullanım Rehberi](docs/README.tr.md)**
 - **Sister Project (Void Linux / `runit`):** [**`Kerem4838/void-on-gtowifi`**](https://github.com/Kerem4838/void-on-gtowifi)
 
-## Credits
-- **Yaron Shahrabani (`yarons`)** — [`linux_msm89x7`](https://github.com/yarons/linux_msm89x7) (`gtowifi/android-7.2.8-r21`) mainline kernel base & `sdm429-samsung-gtowifi.dts`
-- **`msm89x7-mainline` & `msm8916-mainline`** — [`lk2nd`](https://github.com/msm8916-mainline/lk2nd) bootloader and SoC bring-up
+## Credits & Acknowledgments
+- **Kerem ([`Kerem4838`](https://github.com/Kerem4838))** — Maintainer, hardware testing on SM-T290, `jd9367_wxga_video_txd` panel driver integration, userspace/hardware fixes (4-way touch sync, ALSA UCM2, PipeWire QDSP6, USB gadget, volume keys, `s2idle`), and automated release builds
+- **Yaron Shahrabani ([`yarons`](https://github.com/yarons))** — [`linux_msm89x7`](https://github.com/yarons/linux_msm89x7) (`gtowifi/android-7.2.8-r21`) mainline kernel base, `sdm429-samsung-gtowifi.dts`, MDP5, and `s2idle` / `RPM vmin` fixes
+- **[`msm8916-mainline`](https://github.com/msm8916-mainline) & [`msm89x7-mainline`](https://github.com/msm89x7-mainline)** — [`lk2nd`](https://github.com/msm8916-mainline/lk2nd) secondary bootloader and Qualcomm MSM89x7 / SDM429 mainline SoC bring-up
+- **postmarketOS Community** — [Samsung Galaxy Tab A 8.0 2019 (`samsung-gtowifi`) wiki](https://wiki.postmarketos.org/wiki/Samsung_Galaxy_Tab_A_8.0_2019_(samsung-gtowifi)) and mainline mobile Linux reference
+- **Mesa / Freedreno Developers** — Open-source Adreno 504 (`FD505`) OpenGL 3.1 / OpenGL ES 3.1 GPU driver
+- **Debian Project** — Debian 13 (Trixie) ARM64 distribution, `mmdebstrap`, and desktop/system packages
+- **Heimdall ([Henrik Grimler](https://github.com/Grimler91/Heimdall) / Benjamin Dobell)** — Open-source Samsung Download Mode flashing tool

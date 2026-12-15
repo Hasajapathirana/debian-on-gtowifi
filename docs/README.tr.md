@@ -63,3 +63,12 @@ Derleme yapmadan [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gt
 > **Önemli Uyarı:** Linux içinden asla `/dev/mmcblk0p58` (`boot`) bölümüne doğrudan kernel yazmayın; `lk2nd` bu bölümün ilk 512 KB'ında yaşar. Kernel/DTB güncellemeleri `/boot` (`/dev/mmcblk0p66`, `cache`) üzerinden yapılır.
 >
 > **Kardeş Proje (Void Linux / `runit`):** [**`Kerem4838/void-on-gtowifi`**](https://github.com/Kerem4838/void-on-gtowifi)
+
+## Teşekkürler (Credits)
+- **Kerem ([`Kerem4838`](https://github.com/Kerem4838))** — Proje geliştiricisi, SM-T290 gerçek cihaz testleri, `jd9367_wxga_video_txd` panel sürücü entegrasyonu, donanım düzeltmeleri (4 yönlü dokunmatik senkronizasyonu, ALSA UCM2, PipeWire QDSP6, USB gadget, ses tuşları, `s2idle`) ve otomatik release derlemeleri
+- **Yaron Shahrabani ([`yarons`](https://github.com/yarons))** — [`linux_msm89x7`](https://github.com/yarons/linux_msm89x7) (`gtowifi/android-7.2.8-r21`) mainline çekirdek tabanı, `sdm429-samsung-gtowifi.dts`, MDP5 ve `s2idle` / `RPM vmin` düzeltmeleri
+- **[`msm8916-mainline`](https://github.com/msm8916-mainline) & [`msm89x7-mainline`](https://github.com/msm89x7-mainline)** — [`lk2nd`](https://github.com/msm8916-mainline/lk2nd) ikincil önyükleyici ve Qualcomm MSM89x7 / SDM429 mainline desteği
+- **postmarketOS Topluluğu** — [Samsung Galaxy Tab A 8.0 2019 (`samsung-gtowifi`) wiki](https://wiki.postmarketos.org/wiki/Samsung_Galaxy_Tab_A_8.0_2019_(samsung-gtowifi)) ve mainline mobil Linux referansı
+- **Mesa / Freedreno Geliştiricileri** — Açık kaynak Adreno 504 (`FD505`) OpenGL 3.1 / OpenGL ES 3.1 GPU sürücüsü
+- **Debian Projesi** — Debian 13 (Trixie) ARM64 dağıtımı, `mmdebstrap` ve paket ekosistemi
+- **Heimdall ([Henrik Grimler](https://github.com/Grimler91/Heimdall) / Benjamin Dobell)** — Açık kaynak Samsung Download Mode flashlama aracı

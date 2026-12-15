@@ -46,13 +46,14 @@ No compiling required! Download the ready-to-flash images from the [**GitHub Rel
   1. Download and extract `gtowifi-debian-xfce-odin.tar.xz` (or `-phosh` / `-gnome` / `-cli`) → `.tar` (contains `boot.img` [`lk2nd`], `cache.img` [`/boot`], and `userdata.img` [Debian rootfs]).
   2. Boot the unlocked tablet into **Samsung Download Mode** (**Vol+ + Vol-** + USB).
   3. Load `gtowifi-debian-xfce-odin.tar` in Odin3's **AP** slot and click **Start**.
-- **Linux (Heimdall — One Command):**
+- **Linux (Heimdall + `lk2nd` Fastboot — Recommended on Linux):**
+  *(Heimdall hits a ~30 MB Samsung Loke transfer limit on large `USERDATA` images on SM-T290, so flash `BOOT` + `CACHE` in Download Mode, then `USERDATA` in `lk2nd` fastboot:)*
   ```bash
   xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
-  sudo heimdall flash \
-    --BOOT lk2nd-msm8952.img \
-    --CACHE debian-boot-cache.img \
-    --USERDATA debian-rootfs-xfce.simg
+  sudo heimdall flash --BOOT lk2nd-msm8952.img --CACHE debian-boot-cache.img
+  # Hold Vol- while rebooting to enter lk2nd fastboot, then:
+  fastboot flash userdata debian-rootfs-xfce.simg
+  fastboot reboot
   ```
 - **From `lk2nd` Fastboot (if `lk2nd` is already installed):**
   ```bash

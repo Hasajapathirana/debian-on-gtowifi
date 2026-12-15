@@ -48,13 +48,14 @@ If your SM-T290 uses the **`jd9367_wxga_video_txd`** panel, you can skip compili
 1. Download the release files and verify checksums (`sha256sum -c SHA256SUMS.txt`).
 2. Boot the unlocked tablet into **Samsung Download Mode** (Power off → hold **Vol+ + Vol-** + plug USB).
 3. Flash all three partitions (`BOOT` = `lk2nd`, `CACHE` = `/boot`, `USERDATA` = Debian 13 rootfs) in one shot:
-   - **Linux (Heimdall):**
+   - **Linux (Heimdall + `lk2nd` Fastboot):**
+     *(Heimdall hits a ~30 MB Samsung Loke transfer limit on large `USERDATA` images on SM-T290, so flash `BOOT` + `CACHE` via Heimdall, then `USERDATA` via `lk2nd` fastboot:)*
      ```bash
      xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
-     sudo heimdall flash \
-       --BOOT lk2nd-msm8952.img \
-       --CACHE debian-boot-cache.img \
-       --USERDATA debian-rootfs-xfce.simg
+     sudo heimdall flash --BOOT lk2nd-msm8952.img --CACHE debian-boot-cache.img
+     # Hold Vol- while rebooting to enter lk2nd fastboot, then:
+     fastboot flash userdata debian-rootfs-xfce.simg
+     fastboot reboot
      ```
    - **Windows (Odin3):**
      Extract `gtowifi-debian-xfce-odin.tar.xz` (e.g. with 7-Zip) to get `gtowifi-debian-xfce-odin.tar`, load it into the **AP** slot in Odin3, and click **Start**.

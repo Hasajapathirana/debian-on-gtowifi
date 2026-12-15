@@ -16,10 +16,12 @@ done
 echo "[*] Checking for SM-T290 in Samsung Download Mode..."
 sudo heimdall detect
 
-echo "[*] Flashing lk2nd (BOOT), Debian /boot (CACHE), and Debian / (USERDATA) via Download Mode..."
+echo "[*] Flashing lk2nd (BOOT) and Debian /boot (CACHE) via Download Mode..."
+echo "[!] Note: Heimdall hits a ~30 MB Samsung Loke limit on large USERDATA images on SM-T290."
+echo "    Use Odin3 on Windows for all-in-one .tar flashing, or flash USERDATA via lk2nd fastboot next."
 sudo heimdall flash \
     --BOOT "$LK2ND" \
-    --CACHE "$CACHE" \
-    --USERDATA "$USERDATA"
+    --CACHE "$CACHE"
 
-echo "[+] Done! Tablet will reboot directly into lk2nd -> Debian 13 (Trixie)."
+echo "[+] BOOT and CACHE flashed! Now hold Vol- as the tablet reboots to enter lk2nd fastboot,"
+echo "    then run: fastboot flash userdata $USERDATA && fastboot reboot"

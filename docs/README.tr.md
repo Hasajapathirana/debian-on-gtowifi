@@ -27,13 +27,14 @@ Derleme yapmadan [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gt
   1. `gtowifi-debian-xfce-odin.tar.xz` (veya `-phosh` / `-gnome` / `-cli`) dosyasını indirip ayıklayın.
   2. Tableti **Download Mode**'a alın (**Ses Açma + Ses Kısma + USB**).
   3. Odin3'te **AP** slotuna `gtowifi-debian-xfce-odin.tar` dosyasını seçip **Start**'a basın.
-- **Linux (Heimdall — Tek Komut):**
+- **Linux (Heimdall + `lk2nd` Fastboot):**
+  *(Heimdall SM-T290'da büyük `USERDATA` imajlarında ~30 MB Loke sınırına takıldığı için `BOOT + CACHE` Heimdall ile, `USERDATA` ise `lk2nd` fastboot ile yazılır:)*
   ```bash
   xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
-  sudo heimdall flash \
-    --BOOT lk2nd-msm8952.img \
-    --CACHE debian-boot-cache.img \
-    --USERDATA debian-rootfs-xfce.simg
+  sudo heimdall flash --BOOT lk2nd-msm8952.img --CACHE debian-boot-cache.img
+  # Yeniden başlarken Ses Kısma'ya basılı tutup lk2nd fastboot'a girin:
+  fastboot flash userdata debian-rootfs-xfce.simg
+  fastboot reboot
   ```
 - **`lk2nd` Fastboot üzerinden (lk2nd zaten kuruluysa):**
   ```bash

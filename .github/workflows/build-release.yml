@@ -33,7 +33,9 @@ jobs:
             libssl-dev libelf-dev kmod cpio zstd lz4 make build-essential git
 
       - name: Build Mainline Linux 7.2.8-gtowifi kernel
-        run: ./scripts/build-kernel.sh
+        run: |
+          ./scripts/build-kernel.sh
+          rm -rf build/kernel-modules/lib/modules/*/build build/kernel-modules/lib/modules/*/source
 
       - name: Upload kernel build artifacts
         uses: actions/upload-artifact@v4

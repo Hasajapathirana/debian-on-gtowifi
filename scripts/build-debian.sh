@@ -81,7 +81,7 @@ KVER="$(ls "$MOD_DIR/lib/modules/")"
 echo "[*] Installing kernel modules ($KVER) & extracted Qualcomm firmware..."
 sudo mkdir -p "$ROOTFS/usr/lib/modules" "$ROOTFS/usr/lib/firmware"
 sudo cp -a "$MOD_DIR/lib/modules/$KVER" "$ROOTFS/usr/lib/modules/"
-sudo rm -f "$ROOTFS/usr/lib/modules/$KVER/build" "$ROOTFS/usr/lib/modules/$KVER/source"
+sudo rm -rf "$ROOTFS/usr/lib/modules/$KVER/build" "$ROOTFS/usr/lib/modules/$KVER/source"
 if [ -n "$(ls -A "$FW_DIR" 2>/dev/null)" ]; then
     sudo cp -a "$FW_DIR/"* "$ROOTFS/usr/lib/firmware/"
 fi

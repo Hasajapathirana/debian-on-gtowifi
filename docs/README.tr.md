@@ -1,5 +1,7 @@
 # Samsung Galaxy Tab A 8.0 (2019) SM-T290 (`gtowifi`) — Saf Debian 13 (Trixie) Rehberi
 
+> **Sorumluluk Reddi:** Bootloader kilidini açmak ve cihaza özel bootloader (`lk2nd`), çekirdek (kernel) veya sistem imajları flashlamak veri kaybı, cihazın açılmaması (brick) veya garanti dışı kalması gibi riskler içerir. **Tüm işlemlerin sorumluluğu tamamen kullanıcıya aittir.** Proje geliştiricileri cihazınızda oluşabilecek herhangi bir hasardan sorumlu tutulamaz.
+
 Bu proje, **Samsung Galaxy Tab A 8.0 (2019) Wi-Fi (SM-T290 / `gtowifi`)** tabletine **Mainline Linux 7.2.8** çekirdeği ile saf **Debian GNU/Linux 13 (Trixie) ARM64 + XFCE 4.20** kurulumunu ve tüm donanım düzeltmelerini içerir.
 
 ## Çalışan Özellikler

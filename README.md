@@ -1,6 +1,8 @@
 # Debian 13 (Trixie) + Mainline Linux on Samsung Galaxy Tab A 8.0 (2019) — SM-T290 (`gtowifi`)
 
 > **Türkçe rehber için:** [docs/README.tr.md](docs/README.tr.md)
+>
+> **Disclaimer:** Unlocking the bootloader and flashing custom bootloaders (`lk2nd`), kernels, or system images carries inherent risk — including permanent data loss, soft/hard bricks, or voided warranty. **Proceed entirely at your own risk.** The authors and contributors are not responsible for any damage to your device.
 
 Pure **Debian GNU/Linux 13 (Trixie) ARM64** with **XFCE 4.20** running on **Mainline Linux 7.2.8** via `lk2nd` + `extlinux.conf` on the **Samsung Galaxy Tab A 8.0 (2019) Wi-Fi** (`SM-T290`, codename `gtowifi`, Qualcomm Snapdragon 429 / `SDM429`).
 

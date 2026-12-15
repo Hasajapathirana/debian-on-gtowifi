@@ -76,7 +76,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            mmdebstrap qemu-user-static binfmt-support arch-test debian-archive-keyring \
+            mmdebstrap qemu-user-binfmt binfmt-support arch-test debian-archive-keyring \
             android-sdk-libsparse-utils e2fsprogs xz-utils curl tar
 
       - name: Download compiled kernel artifact

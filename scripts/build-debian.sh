@@ -133,6 +133,10 @@ systemctl enable ssh.service
 systemctl enable NetworkManager.service
 if [ -n "$DM_SERVICE" ]; then
     systemctl enable "$DM_SERVICE" || true
+    if [ "$DM_SERVICE" = "gdm3.service" ] && [ -f /usr/lib/systemd/system/gdm.service ]; then
+        ln -sf /usr/lib/systemd/system/gdm.service /etc/systemd/system/display-manager.service
+        sed -i 's/^#*AutomaticLoginEnable.*/AutomaticLoginEnable = true/; s/^#*AutomaticLogin .*/AutomaticLogin = debian/' /etc/gdm3/daemon.conf || true
+    fi
 fi
 systemctl enable zramswap.service
 systemctl enable bluetooth.service

@@ -1,0 +1,3 @@
+# Hide internal Android eMMC partitions from udisks2 / desktop icons
+# (External microSD cards on mmcblk1* and USB drives remain visible)
+KERNEL=="mmcblk0p*", ENV{UDISKS_IGNORE}="1"

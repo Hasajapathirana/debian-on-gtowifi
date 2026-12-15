@@ -34,7 +34,7 @@ case "$FLAVOR" in
         SUFFIX="-phosh"
         ;;
     kde)
-        EXTRA_PACKAGES="kde-plasma-desktop,sddm,konsole,dolphin,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core"
+        EXTRA_PACKAGES="kde-plasma-desktop,systemsettings,plasma-nm,plasma-pa,powerdevil,kscreen,bluedevil,maliit-keyboard,sddm,konsole,dolphin,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core"
         DM_SERVICE="sddm.service"
         RAW_SIZE="4200M"
         SUFFIX="-kde"

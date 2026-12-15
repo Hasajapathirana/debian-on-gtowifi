@@ -43,7 +43,7 @@ Includes a custom mainline DRM panel driver for the **`jd9367_wxga_video_txd`** 
 No compiling required! Download the ready-to-flash images from the [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gtowifi/releases/latest) page (for `jd9367_wxga_video_txd` units, with all fixes pre-installed):
 
 - **Windows (Odin3 — Single File):**
-  1. Download and extract `gtowifi-debian-xfce-odin.tar.xz` (or `-phosh` / `-gnome` / `-cli`) → `.tar` (contains `boot.img` [`lk2nd`], `cache.img` [`/boot`], and `userdata.img` [Debian rootfs]).
+  1. Download and extract `gtowifi-debian-xfce-odin.tar.xz` (or `-cli` / `-lxqt` / `-kde` / `-phosh` / `-gnome`) → `.tar` (contains `boot.img` [`lk2nd`], `cache.img` [`/boot`], and `userdata.img` [Debian rootfs]).
   2. Boot the unlocked tablet into **Samsung Download Mode** (**Vol+ + Vol-** + USB).
   3. Load `gtowifi-debian-xfce-odin.tar` in Odin3's **AP** slot and click **Start**.
 - **Linux (Heimdall + `lk2nd` Fastboot — Recommended on Linux):**
@@ -91,9 +91,9 @@ cd debian-on-gtowifi
 ./scripts/build-kernel.sh
 
 # 3) Build Debian 13 (Trixie) rootfs, boot image, sparse userdata image, and Odin .tar
-#    Optional FLAVOR: xfce (default, tested), gnome (untested), phosh (untested), cli (untested)
+#    Optional FLAVOR: xfce (default, tested), cli (tested), lxqt / kde / phosh / gnome (untested)
 ./scripts/build-debian.sh
-# Example: FLAVOR=gnome ./scripts/build-debian.sh
+# Example: FLAVOR=lxqt ./scripts/build-debian.sh
 ```
 
 #### 3. Flash to SM-T290
@@ -101,7 +101,7 @@ cd debian-on-gtowifi
   ```bash
   ./scripts/flash-download-mode.sh
   ```
-  *(Or flash `out/gtowifi-debian-odin.tar` in the `AP` slot using Odin on Windows.)*
+  *(Or flash `out/gtowifi-debian-xfce-odin.tar` in the `AP` slot using Odin on Windows.)*
 - **From `lk2nd` Fastboot (if `lk2nd` is already installed):**
   ```bash
   ./scripts/flash-fastboot.sh
@@ -123,6 +123,7 @@ ssh debian@172.16.42.1
 - **[USB Ethernet, SSH & Wi-Fi Guide](docs/USB-ETHERNET-SSH.md)**
 - **[Hardware Fixes, Kernel Patches & ramoops Debugging](docs/HARDWARE-AND-FIXES.md)**
 - **[Türkçe Kurulum ve Kullanım Rehberi](docs/README.tr.md)**
+- **Sister Project (Void Linux / `runit`):** [**`Kerem4838/void-on-gtowifi`**](https://github.com/Kerem4838/void-on-gtowifi)
 
 ## Credits
 - **Yaron Shahrabani (`yarons`)** — [`linux_msm89x7`](https://github.com/yarons/linux_msm89x7) (`gtowifi/android-7.2.8-r21`) mainline kernel base & `sdm429-samsung-gtowifi.dts`

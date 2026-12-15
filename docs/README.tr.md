@@ -24,7 +24,7 @@ Bu proje, **Samsung Galaxy Tab A 8.0 (2019) Wi-Fi (SM-T290 / `gtowifi`)** tablet
 Derleme yapmadan [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gtowifi/releases/latest) sayfasından hazır dosyaları indirip tüm sistemi (`lk2nd` + `/boot` + Debian 13) tek seferde flashlayabilirsiniz:
 
 - **Windows (Odin3 — Tek Dosya):**
-  1. `gtowifi-debian-xfce-odin.tar.xz` (veya `-phosh` / `-gnome` / `-cli`) dosyasını indirip ayıklayın.
+  1. `gtowifi-debian-xfce-odin.tar.xz` (veya `-cli` / `-lxqt` / `-kde` / `-phosh` / `-gnome`) dosyasını indirip ayıklayın.
   2. Tableti **Download Mode**'a alın (**Ses Açma + Ses Kısma + USB**).
   3. Odin3'te **AP** slotuna `gtowifi-debian-xfce-odin.tar` dosyasını seçip **Start**'a basın.
 - **Linux (Heimdall + `lk2nd` Fastboot):**
@@ -50,10 +50,10 @@ Derleme yapmadan [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gt
    ./scripts/extract-firmware.sh   # lk2nd fastboot üzerinden tabletin kendi firmware'ini çeker
    ./scripts/build-kernel.sh       # Mainline kernel + JD9367 + s2idle yamalarını derler
    ./scripts/build-debian.sh       # Debian Trixie rootfs + Download Mode/Odin/Fastboot imajlarını üretir
-                                   # İsteğe bağlı FLAVOR=xfce (varsayılan, test edildi), gnome / phosh / cli (untested)
+                                   # İsteğe bağlı FLAVOR=xfce (varsayılan, test edildi), cli (test edildi), lxqt / kde / phosh / gnome (untested)
    ```
 2. **Flashla:**
-   - **Samsung Download Mode'dan (Heimdall):** `./scripts/flash-download-mode.sh` (veya Windows'ta `out/gtowifi-debian-odin.tar` dosyasını Odin AP slotundan flashlayın)
+   - **Samsung Download Mode'dan (Heimdall):** `./scripts/flash-download-mode.sh` (veya Windows'ta `out/gtowifi-debian-xfce-odin.tar` dosyasını Odin AP slotundan flashlayın)
    - **`lk2nd` Fastboot'tan:** `./scripts/flash-fastboot.sh`
 
 ### SSH ve USB Ethernet Bağlantısı
@@ -61,3 +61,5 @@ Derleme yapmadan [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gt
 - Wi-Fi bağlandıktan sonra yerel ağ IP'si üzerinden de bağlanabilirsiniz.
 
 > **Önemli Uyarı:** Linux içinden asla `/dev/mmcblk0p58` (`boot`) bölümüne doğrudan kernel yazmayın; `lk2nd` bu bölümün ilk 512 KB'ında yaşar. Kernel/DTB güncellemeleri `/boot` (`/dev/mmcblk0p66`, `cache`) üzerinden yapılır.
+>
+> **Kardeş Proje (Void Linux / `runit`):** [**`Kerem4838/void-on-gtowifi`**](https://github.com/Kerem4838/void-on-gtowifi)

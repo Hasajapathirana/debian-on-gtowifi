@@ -95,16 +95,16 @@ If you haven't installed `lk2nd` yet:
 ```
 This produces all flashable images in `out/`:
 - `out/lk2nd-msm8952.img` — `lk2nd` bootloader (`BOOT`)
-- `out/debian-boot-cache.img` — 128 MiB `ext2` `/boot` image (`CACHE`)
-- `out/debian-rootfs-xfce.simg` — Android sparse `ext4` Debian rootfs (`USERDATA`, or `-gnome`/`-phosh`/`-cli`)
+- `out/debian-boot-cache.img` — Sparse `ext2` `/boot` image (`CACHE`)
+- `out/debian-rootfs-xfce.simg` — Android sparse `ext4` Debian rootfs (`USERDATA`, or `-cli` / `-lxqt` / `-kde` / `-phosh` / `-gnome`)
 - `out/gtowifi-debian-xfce-odin.tar` — Odin-compatible `.tar` containing `boot.img`, `cache.img`, and `userdata.img`
 
 #### B.3. Flash Your Built Images
-- **From Samsung Download Mode (Heimdall — All-in-One):**
+- **From Samsung Download Mode (Heimdall / Odin — flashes `lk2nd` + Debian):**
   ```bash
   ./scripts/flash-download-mode.sh
   ```
-  *(On Windows, load `out/gtowifi-debian-odin.tar` into the **AP** slot of Odin3 and flash.)*
+  *(On Windows, load `out/gtowifi-debian-xfce-odin.tar` into the **AP** slot of Odin3 and flash.)*
 - **From `lk2nd` Fastboot Mode:**
   ```bash
   ./scripts/flash-fastboot.sh

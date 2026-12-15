@@ -89,6 +89,7 @@ fi
 echo "[*] Applying gtowifi system overlay..."
 sudo cp -rP --no-preserve=ownership "$ROOT_DIR/overlay/"* "$ROOTFS/"
 sudo chmod 755 "$ROOTFS/usr/local/sbin/gtowifi-usb-gadget.sh" \
+               "$ROOTFS/usr/local/sbin/gtowifi-firstboot-firmware.sh" \
                "$ROOTFS/usr/local/bin/gtowifi-touch-sync" \
                "$ROOTFS/usr/local/bin/rotate-screen" \
                "$ROOTFS/usr/local/bin/gtowifi-vol"
@@ -126,6 +127,7 @@ ln -sf /run/NetworkManager/resolv.conf /etc/resolv.conf
 depmod -a $KVER
 
 systemctl enable gtowifi-usb-gadget.service
+systemctl enable gtowifi-firstboot-firmware.service
 systemctl enable gtowifi-resize-root.service
 systemctl enable ssh.service
 systemctl enable NetworkManager.service

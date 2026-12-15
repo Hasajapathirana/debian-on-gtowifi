@@ -1,0 +1,14 @@
+[Unit]
+Description=Extract SM-T290 Qualcomm firmware from local eMMC on first boot
+DefaultDependencies=no
+After=local-fs.target systemd-udevd.service
+Before=NetworkManager.service bluetooth.service sound.target
+ConditionPathExists=!/usr/lib/firmware/wcnss.mdt
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gtowifi-firstboot-firmware.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

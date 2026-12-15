@@ -8,9 +8,9 @@ on:
         required: true
         default: "v1.0.0"
       flavors:
-        description: "Comma-separated flavors to build (xfce,gnome,phosh,cli)"
+        description: "Comma-separated flavors to build (xfce,kde,lxqt,gnome,phosh,cli)"
         required: true
-        default: "xfce,gnome,phosh,cli"
+        default: "xfce,kde,lxqt,gnome,phosh,cli"
       firmware_url:
         description: "Optional URL to gtowifi-fw.tar.xz (extracts into build/firmware)"
         required: false
@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavor: [xfce, gnome, phosh, cli]
+        flavor: [xfce, kde, lxqt, gnome, phosh, cli]
     steps:
       - name: Check if flavor is requested
         id: check

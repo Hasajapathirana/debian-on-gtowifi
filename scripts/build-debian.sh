@@ -10,7 +10,7 @@ MOD_DIR="${MOD_DIR:-$BUILD_DIR/kernel-modules}"
 FW_DIR="${FW_DIR:-$BUILD_DIR/firmware}"
 RELEASE_COMPRESS="${RELEASE_COMPRESS:-0}"
 
-FLAVOR="${FLAVOR:-xfce}" # xfce (tested), gnome (untested), phosh (untested), cli (untested)
+FLAVOR="${FLAVOR:-xfce}" # xfce (tested), kde (untested), lxqt (untested), gnome (untested), phosh (untested), cli (untested)
 LK2ND_URL="https://github.com/msm8916-mainline/lk2nd/releases/download/23.1/lk2nd-msm8952.img"
 BASE_PACKAGES="systemd,systemd-sysv,dbus,udev,kmod,sudo,locales,tzdata,ca-certificates,openssh-server,network-manager,wpasupplicant,wireless-tools,wireless-regdb,iw,rfkill,bluez,udhcpd,zram-tools,e2fsprogs,parted,iproute2,iputils-ping,curl,wget,nano,htop,evtest,usbutils,i2c-tools,alsa-utils,alsa-ucm-conf,pipewire,pipewire-pulse,pipewire-alsa,wireplumber,firmware-qcom-soc,iio-sensor-proxy,polkitd,systemd-timesyncd,fastfetch"
 
@@ -33,6 +33,18 @@ case "$FLAVOR" in
         RAW_SIZE="2800M"
         SUFFIX="-phosh"
         ;;
+    kde)
+        EXTRA_PACKAGES="kde-plasma-desktop,sddm,konsole,dolphin,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core"
+        DM_SERVICE="sddm.service"
+        RAW_SIZE="4200M"
+        SUFFIX="-kde"
+        ;;
+    lxqt)
+        EXTRA_PACKAGES="xserver-xorg-core,xserver-xorg-input-libinput,xinit,xinput,x11-xserver-utils,libgl1-mesa-dri,mesa-utils,lxqt-core,openbox,qterminal,pcmanfm-qt,lightdm,lightdm-gtk-greeter,network-manager-gnome,onboard,fonts-dejavu-core,adwaita-icon-theme"
+        DM_SERVICE="lightdm.service"
+        RAW_SIZE="2300M"
+        SUFFIX="-lxqt"
+        ;;
     cli)
         EXTRA_PACKAGES=""
         DM_SERVICE=""
@@ -40,7 +52,7 @@ case "$FLAVOR" in
         SUFFIX="-cli"
         ;;
     *)
-        echo "Unsupported FLAVOR: $FLAVOR (use: xfce, gnome, phosh, cli)" >&2
+        echo "Unsupported FLAVOR: $FLAVOR (use: xfce, kde, lxqt, gnome, phosh, cli)" >&2
         exit 1
         ;;
 esac
@@ -136,6 +148,18 @@ if [ -n "$DM_SERVICE" ]; then
     if [ "$DM_SERVICE" = "gdm3.service" ] && [ -f /usr/lib/systemd/system/gdm.service ]; then
         ln -sf /usr/lib/systemd/system/gdm.service /etc/systemd/system/display-manager.service
         sed -i 's/^#*AutomaticLoginEnable.*/AutomaticLoginEnable = true/; s/^#*AutomaticLogin .*/AutomaticLogin = debian/' /etc/gdm3/daemon.conf || true
+    fi
+    if [ "$DM_SERVICE" = "sddm.service" ] && [ -f /usr/lib/systemd/system/sddm.service ]; then
+        ln -sf /usr/lib/systemd/system/sddm.service /etc/systemd/system/display-manager.service
+        mkdir -p /etc/sddm.conf.d
+        cat > /etc/sddm.conf.d/autologin.conf << 'EOF'
+[Autologin]
+User=debian
+Session=plasma
+EOF
+    fi
+    if [ "$FLAVOR" = "lxqt" ]; then
+        sed -i 's/^autologin-session=.*/autologin-session=lxqt/; s/^user-session=.*/user-session=lxqt/' /etc/lightdm/lightdm.conf || true
     fi
 fi
 systemctl enable zramswap.service

@@ -13,6 +13,8 @@ Includes a custom mainline DRM panel driver for the **`jd9367_wxga_video_txd`** 
 | XFCE 4.20 Desktop (1280×800 Landscape) | `fastfetch` & Freedreno OpenGL 3.1 |
 | :---: | :---: |
 | ![XFCE Desktop on SM-T290](docs/images/xfce-desktop.png) | ![fastfetch and OpenGL on SM-T290](docs/images/fastfetch.png) |
+| **KDE Plasma 6.3 (Wayland, 1280×800)** | **KDE `fastfetch` & Freedreno OpenGL 3.1** |
+| ![KDE Plasma Desktop on SM-T290](docs/images/kde-desktop.png) | ![KDE fastfetch and OpenGL on SM-T290](docs/images/kde-fastfetch.png) |
 
 ---
 

@@ -49,7 +49,15 @@ PACKAGES="${BASE_PACKAGES}${EXTRA_PACKAGES:+,$EXTRA_PACKAGES}"
 echo "[*] Building Debian 13 (Trixie) ARM64 flavor: $FLAVOR"
 
 [ -f "$KBUILD_DIR/arch/arm64/boot/Image" ] || { echo "Run scripts/build-kernel.sh first"; exit 1; }
-[ -d "$FW_DIR/wlan/prima" ] || { echo "Run scripts/extract-firmware.sh first"; exit 1; }
+if [ ! -d "$FW_DIR/wlan/prima" ]; then
+    if [ "${ALLOW_NO_FW:-0}" = "1" ]; then
+        echo "[!] WARNING: Building without proprietary Qualcomm firmware (ALLOW_NO_FW=1)"
+        mkdir -p "$FW_DIR"
+    else
+        echo "Run scripts/extract-firmware.sh first (or set ALLOW_NO_FW=1)"
+        exit 1
+    fi
+fi
 
 mkdir -p "$OUT_DIR" "$BUILD_DIR"
 
@@ -74,7 +82,9 @@ echo "[*] Installing kernel modules ($KVER) & extracted Qualcomm firmware..."
 sudo mkdir -p "$ROOTFS/usr/lib/modules" "$ROOTFS/usr/lib/firmware"
 sudo cp -a "$MOD_DIR/lib/modules/$KVER" "$ROOTFS/usr/lib/modules/"
 sudo rm -f "$ROOTFS/usr/lib/modules/$KVER/build" "$ROOTFS/usr/lib/modules/$KVER/source"
-sudo cp -a "$FW_DIR/"* "$ROOTFS/usr/lib/firmware/"
+if [ -n "$(ls -A "$FW_DIR" 2>/dev/null)" ]; then
+    sudo cp -a "$FW_DIR/"* "$ROOTFS/usr/lib/firmware/"
+fi
 
 echo "[*] Applying gtowifi system overlay..."
 sudo cp -rP --no-preserve=ownership "$ROOT_DIR/overlay/"* "$ROOTFS/"

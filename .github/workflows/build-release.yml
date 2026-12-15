@@ -1,0 +1,129 @@
+name: Build & Publish SM-T290 Debian Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag to publish/update"
+        required: true
+        default: "v1.0.0"
+      flavors:
+        description: "Comma-separated flavors to build (xfce,gnome,phosh,cli)"
+        required: true
+        default: "xfce,gnome,phosh,cli"
+      firmware_url:
+        description: "Optional URL to gtowifi-fw.tar.xz (extracts into build/firmware)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            gcc-aarch64-linux-gnu device-tree-compiler bc bison flex \
+            libssl-dev libelf-dev kmod cpio zstd lz4 make build-essential git
+
+      - name: Build Mainline Linux 7.2.8-gtowifi kernel
+        run: ./scripts/build-kernel.sh
+
+      - name: Upload kernel build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gtowifi-kernel
+          path: |
+            build/kernel-out/arch/arm64/boot/Image
+            build/kernel-out/arch/arm64/boot/dts/qcom/sdm429-samsung-gtowifi.dtb
+            build/kernel-modules/
+          retention-days: 1
+
+  build-images:
+    needs: build-kernel
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [xfce, gnome, phosh, cli]
+    steps:
+      - name: Check if flavor is requested
+        id: check
+        run: |
+          if echo ",${{ inputs.flavors }}," | grep -q ",${{ matrix.flavor }},"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.run == 'true'
+
+      - name: Free runner disk space
+        if: steps.check.outputs.run == 'true'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h
+
+      - name: Install Debian rootfs build dependencies
+        if: steps.check.outputs.run == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            mmdebstrap qemu-user-static binfmt-support arch-test debian-archive-keyring \
+            android-sdk-libsparse-utils e2fsprogs xz-utils curl tar
+
+      - name: Download compiled kernel artifact
+        if: steps.check.outputs.run == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: gtowifi-kernel
+          path: build/
+
+      - name: Download optional firmware bundle
+        if: steps.check.outputs.run == 'true' && inputs.firmware_url != ''
+        run: |
+          mkdir -p build
+          curl -fL "${{ inputs.firmware_url }}" -o /tmp/gtowifi-fw.tar.xz
+          tar -xf /tmp/gtowifi-fw.tar.xz -C build/
+
+      - name: Build Debian 13 (${{ matrix.flavor }}) images
+        if: steps.check.outputs.run == 'true'
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          RELEASE_COMPRESS: "1"
+          ALLOW_NO_FW: "1"
+        run: |
+          ./scripts/build-debian.sh
+          ls -lh out/
+
+      - name: Upload ${{ matrix.flavor }} release artifacts to GitHub Release
+        if: steps.check.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+          FLAVOR: ${{ matrix.flavor }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Debian 13 (Trixie) ARM64 + Mainline Linux 7.2.8 for SM-T290 ($TAG)" --notes "Prebuilt Debian 13 (Trixie) ARM64 images for Samsung Galaxy Tab A 8.0 (2019) SM-T290 (gtowifi). See README.md for flashing instructions."
+          fi
+          if [ "$FLAVOR" = "xfce" ]; then
+            gh release upload "$TAG" --clobber \
+              out/lk2nd-msm8952.img \
+              out/debian-boot-cache.img.xz \
+              out/debian-rootfs.simg.xz \
+              out/gtowifi-debian-odin.tar.xz \
+              out/SHA256SUMS.txt
+            gh release edit "$TAG" --draft=false --target main || true
+          else
+            gh release upload "$TAG" --clobber \
+              "out/debian-rootfs-${FLAVOR}.simg.xz" \
+              "out/gtowifi-debian-${FLAVOR}-odin.tar.xz" \
+              "out/SHA256SUMS-${FLAVOR}.txt"
+          fi

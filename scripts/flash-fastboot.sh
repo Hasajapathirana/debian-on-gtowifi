@@ -4,8 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT_DIR="${1:-$ROOT_DIR/out}"
 
+FLAVOR="${FLAVOR:-xfce}"
 CACHE="$OUT_DIR/debian-boot-cache.img"
-USERDATA="$OUT_DIR/debian-rootfs.simg"
+USERDATA="$OUT_DIR/debian-rootfs-${FLAVOR}.simg"
 
 for f in "$CACHE" "$USERDATA"; do
     [ -f "$f" ] || { echo "Missing image: $f"; exit 1; }

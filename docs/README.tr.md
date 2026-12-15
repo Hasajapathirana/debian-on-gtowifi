@@ -24,22 +24,22 @@ Bu proje, **Samsung Galaxy Tab A 8.0 (2019) Wi-Fi (SM-T290 / `gtowifi`)** tablet
 Derleme yapmadan [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gtowifi/releases/latest) sayfasından hazır dosyaları indirip tüm sistemi (`lk2nd` + `/boot` + Debian 13) tek seferde flashlayabilirsiniz:
 
 - **Windows (Odin3 — Tek Dosya):**
-  1. `gtowifi-debian-odin.tar.xz` dosyasını indirip ayıklayın (`gtowifi-debian-odin.tar`).
+  1. `gtowifi-debian-xfce-odin.tar.xz` (veya `-phosh` / `-gnome` / `-cli`) dosyasını indirip ayıklayın.
   2. Tableti **Download Mode**'a alın (**Ses Açma + Ses Kısma + USB**).
-  3. Odin3'te **AP** slotuna `gtowifi-debian-odin.tar` dosyasını seçip **Start**'a basın.
+  3. Odin3'te **AP** slotuna `gtowifi-debian-xfce-odin.tar` dosyasını seçip **Start**'a basın.
 - **Linux (Heimdall — Tek Komut):**
   ```bash
-  xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+  xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
   sudo heimdall flash \
     --BOOT lk2nd-msm8952.img \
     --CACHE debian-boot-cache.img \
-    --USERDATA debian-rootfs.simg
+    --USERDATA debian-rootfs-xfce.simg
   ```
 - **`lk2nd` Fastboot üzerinden (lk2nd zaten kuruluysa):**
   ```bash
-  xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+  xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
   fastboot flash cache debian-boot-cache.img
-  fastboot flash userdata debian-rootfs.simg
+  fastboot flash userdata debian-rootfs-xfce.simg
   fastboot reboot
   ```
 

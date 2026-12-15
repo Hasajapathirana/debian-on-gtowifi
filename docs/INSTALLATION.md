@@ -50,19 +50,19 @@ If your SM-T290 uses the **`jd9367_wxga_video_txd`** panel, you can skip compili
 3. Flash all three partitions (`BOOT` = `lk2nd`, `CACHE` = `/boot`, `USERDATA` = Debian 13 rootfs) in one shot:
    - **Linux (Heimdall):**
      ```bash
-     xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+     xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
      sudo heimdall flash \
        --BOOT lk2nd-msm8952.img \
        --CACHE debian-boot-cache.img \
-       --USERDATA debian-rootfs.simg
+       --USERDATA debian-rootfs-xfce.simg
      ```
    - **Windows (Odin3):**
-     Extract `gtowifi-debian-odin.tar.xz` (e.g. with 7-Zip) to get `gtowifi-debian-odin.tar`, load it into the **AP** slot in Odin3, and click **Start**.
+     Extract `gtowifi-debian-xfce-odin.tar.xz` (e.g. with 7-Zip) to get `gtowifi-debian-xfce-odin.tar`, load it into the **AP** slot in Odin3, and click **Start**.
    - **If `lk2nd` is already installed (`lk2nd` Fastboot):**
      ```bash
-     xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+     xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
      fastboot flash cache debian-boot-cache.img
-     fastboot flash userdata debian-rootfs.simg
+     fastboot flash userdata debian-rootfs-xfce.simg
      fastboot reboot
      ```
 
@@ -95,8 +95,8 @@ If you haven't installed `lk2nd` yet:
 This produces all flashable images in `out/`:
 - `out/lk2nd-msm8952.img` — `lk2nd` bootloader (`BOOT`)
 - `out/debian-boot-cache.img` — 128 MiB `ext2` `/boot` image (`CACHE`)
-- `out/debian-rootfs.simg` — Android sparse `ext4` Debian rootfs (`USERDATA`)
-- `out/gtowifi-debian-odin.tar` — Odin-compatible `.tar` containing `boot.img`, `cache.img`, and `userdata.img`
+- `out/debian-rootfs-xfce.simg` — Android sparse `ext4` Debian rootfs (`USERDATA`, or `-gnome`/`-phosh`/`-cli`)
+- `out/gtowifi-debian-xfce-odin.tar` — Odin-compatible `.tar` containing `boot.img`, `cache.img`, and `userdata.img`
 
 #### B.3. Flash Your Built Images
 - **From Samsung Download Mode (Heimdall — All-in-One):**

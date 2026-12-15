@@ -43,22 +43,22 @@ Includes a custom mainline DRM panel driver for the **`jd9367_wxga_video_txd`** 
 No compiling required! Download the ready-to-flash images from the [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gtowifi/releases/latest) page (for `jd9367_wxga_video_txd` units, with all fixes pre-installed):
 
 - **Windows (Odin3 — Single File):**
-  1. Download and extract `gtowifi-debian-odin.tar.xz` → `gtowifi-debian-odin.tar` (contains `boot.img` [`lk2nd`], `cache.img` [`/boot`], and `userdata.img` [Debian rootfs]).
+  1. Download and extract `gtowifi-debian-xfce-odin.tar.xz` (or `-phosh` / `-gnome` / `-cli`) → `.tar` (contains `boot.img` [`lk2nd`], `cache.img` [`/boot`], and `userdata.img` [Debian rootfs]).
   2. Boot the unlocked tablet into **Samsung Download Mode** (**Vol+ + Vol-** + USB).
-  3. Load `gtowifi-debian-odin.tar` in Odin3's **AP** slot and click **Start**.
+  3. Load `gtowifi-debian-xfce-odin.tar` in Odin3's **AP** slot and click **Start**.
 - **Linux (Heimdall — One Command):**
   ```bash
-  xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+  xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
   sudo heimdall flash \
     --BOOT lk2nd-msm8952.img \
     --CACHE debian-boot-cache.img \
-    --USERDATA debian-rootfs.simg
+    --USERDATA debian-rootfs-xfce.simg
   ```
 - **From `lk2nd` Fastboot (if `lk2nd` is already installed):**
   ```bash
-  xz -dk debian-boot-cache.img.xz debian-rootfs.simg.xz
+  xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
   fastboot flash cache debian-boot-cache.img
-  fastboot flash userdata debian-rootfs.simg
+  fastboot flash userdata debian-rootfs-xfce.simg
   fastboot reboot
   ```
 

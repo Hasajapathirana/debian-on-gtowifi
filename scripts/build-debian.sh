@@ -19,7 +19,7 @@ case "$FLAVOR" in
         EXTRA_PACKAGES="xserver-xorg-core,xserver-xorg-input-libinput,xinit,xinput,x11-xserver-utils,libgl1-mesa-dri,mesa-utils,xfce4-session,xfce4-panel,xfwm4,xfdesktop4,xfce4-settings,xfce4-terminal,xfce4-power-manager,xfce4-pulseaudio-plugin,thunar,lightdm,lightdm-gtk-greeter,network-manager-gnome,onboard,at-spi2-core,fonts-dejavu-core,adwaita-icon-theme,mousepad"
         DM_SERVICE="lightdm.service"
         RAW_SIZE="2300M"
-        SUFFIX=""
+        SUFFIX="-xfce"
         ;;
     gnome)
         EXTRA_PACKAGES="gnome-core,gdm3,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core"

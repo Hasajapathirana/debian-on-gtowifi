@@ -119,9 +119,9 @@ jobs:
             gh release upload "$TAG" --clobber \
               out/lk2nd-msm8952.img \
               out/debian-boot-cache.img.xz \
-              out/debian-rootfs.simg.xz \
-              out/gtowifi-debian-odin.tar.xz \
-              out/SHA256SUMS.txt
+              out/debian-rootfs-xfce.simg.xz \
+              out/gtowifi-debian-xfce-odin.tar.xz \
+              out/SHA256SUMS-xfce.txt
             gh release edit "$TAG" --draft=false --target main || true
           else
             gh release upload "$TAG" --clobber \

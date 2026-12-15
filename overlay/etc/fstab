@@ -1,0 +1,2 @@
+LABEL=debian-root  /      ext4  defaults,noatime,errors=remount-ro  0 1
+LABEL=debian-boot  /boot  ext2  defaults,noatime                    0 2

@@ -1,0 +1,31 @@
+#!/bin/sh
+TOUCH_NAME="generic ft5x06 (f0)"
+PROP="Coordinate Transformation Matrix"
+
+apply_matrix() {
+    case "$1" in
+        normal)   xinput set-prop "$TOUCH_NAME" "$PROP" 1 0 0 0 1 0 0 0 1 ;;
+        left)     xinput set-prop "$TOUCH_NAME" "$PROP" 0 -1 1 1 0 0 0 0 1 ;;
+        right)    xinput set-prop "$TOUCH_NAME" "$PROP" 0 1 0 -1 0 1 0 0 1 ;;
+        inverted) xinput set-prop "$TOUCH_NAME" "$PROP" -1 0 1 0 -1 1 0 0 1 ;;
+    esac
+}
+
+get_rot() {
+    line=$(xrandr --query 2>/dev/null | grep '^DSI-1 connected')
+    case "$line" in
+        *" left ("*)     echo left ;;
+        *" right ("*)    echo right ;;
+        *" inverted ("*) echo inverted ;;
+        *)               echo normal ;;
+    esac
+}
+
+LAST=""
+while true; do
+    ROT=$(get_rot)
+    if [ -n "$ROT" ] && [ "$ROT" != "$LAST" ]; then
+        apply_matrix "$ROT" 2>/dev/null && LAST="$ROT"
+    fi
+    sleep 0.5
+done

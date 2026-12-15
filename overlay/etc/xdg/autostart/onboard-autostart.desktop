@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Onboard On-Screen Keyboard
+Exec=onboard
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true

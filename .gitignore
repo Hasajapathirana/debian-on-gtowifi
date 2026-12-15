@@ -1,0 +1,10 @@
+build/
+out/
+*.img
+*.simg
+*.tar
+*.tar.md5
+*.dtb
+*.cpio.gz
+*.log
+.DS_Store

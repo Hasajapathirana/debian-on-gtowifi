@@ -1,0 +1,11 @@
+[Unit]
+Description=Expand Debian root filesystem to fill userdata partition
+After=local-fs.target
+ConditionPathExists=!/var/lib/gtowifi-rootfs-resized
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c '/usr/sbin/resize2fs /dev/mmcblk0p69 && touch /var/lib/gtowifi-rootfs-resized'
+
+[Install]
+WantedBy=multi-user.target

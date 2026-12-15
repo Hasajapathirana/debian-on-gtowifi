@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=SM-T290 Touchscreen Rotation Sync
+Exec=/usr/local/bin/gtowifi-touch-sync
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

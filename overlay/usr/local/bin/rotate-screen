@@ -1,0 +1,10 @@
+#!/bin/sh
+ROT="${1:-left}"
+export DISPLAY="${DISPLAY:-:0}"
+xrandr --output DSI-1 --mode 800x1280 --scale 1x1 --rotate "$ROT"
+case "$ROT" in
+    normal)   xinput set-prop "generic ft5x06 (f0)" "Coordinate Transformation Matrix" 1 0 0 0 1 0 0 0 1 ;;
+    left)     xinput set-prop "generic ft5x06 (f0)" "Coordinate Transformation Matrix" 0 -1 1 1 0 0 0 0 1 ;;
+    right)    xinput set-prop "generic ft5x06 (f0)" "Coordinate Transformation Matrix" 0 1 0 -1 0 1 0 0 1 ;;
+    inverted) xinput set-prop "generic ft5x06 (f0)" "Coordinate Transformation Matrix" -1 0 1 0 -1 1 0 0 1 ;;
+esac

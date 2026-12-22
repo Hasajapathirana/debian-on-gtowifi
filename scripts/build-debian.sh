@@ -28,7 +28,7 @@ case "$FLAVOR" in
         SUFFIX="-gnome"
         ;;
     phosh)
-        EXTRA_PACKAGES="phosh-core,phoc,squeekboard,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core,gnome-console"
+        EXTRA_PACKAGES="phosh-core,phoc,squeekboard,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core,gnome-console,kbd"
         DM_SERVICE="phosh.service"
         RAW_SIZE="2800M"
         SUFFIX="-phosh"

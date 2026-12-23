@@ -34,7 +34,7 @@ case "$FLAVOR" in
         SUFFIX="-phosh"
         ;;
     kde)
-        EXTRA_PACKAGES="plasma-mobile-core,qt6-svg-plugins,kf6-breeze-icon-theme,hicolor-icon-theme,desktop-file-utils,menu-xdg,systemsettings,plasma-nm,plasma-pa,powerdevil,kscreen,bluedevil,maliit-keyboard,sddm,konsole,dolphin,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core"
+        EXTRA_PACKAGES="plasma-mobile-full,qt6-svg-plugins,kf6-breeze-icon-theme,hicolor-icon-theme,menu-xdg,kscreen,bluedevil,maliit-keyboard,qtwayland5,sddm,konsole,dolphin,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core"
         DM_SERVICE="sddm.service"
         RAW_SIZE="4200M"
         SUFFIX="-kde"
@@ -150,6 +150,8 @@ if [ -n "$DM_SERVICE" ]; then
         sed -i 's/^#*AutomaticLoginEnable.*/AutomaticLoginEnable = true/; s/^#*AutomaticLogin .*/AutomaticLogin = debian/' /etc/gdm3/daemon.conf || true
     fi
     if [ "$DM_SERVICE" = "sddm.service" ] && [ -f /usr/lib/systemd/system/sddm.service ]; then
+        kwriteconfig6 --file ~/.config/kwinrc --group Wayland --key InputMethod "/usr/share/applications/com.github.maliit.keyboard.desktop"
+        kwriteconfig6 --file ~/.config/kwinrc --group Wayland --key VirtualKeyboardEnabled "true"        
         ln -sf /usr/lib/systemd/system/sddm.service /etc/systemd/system/display-manager.service
         mkdir -p /etc/sddm.conf.d
         cat > /etc/sddm.conf.d/autologin.conf << 'EOF'

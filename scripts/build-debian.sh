@@ -34,7 +34,7 @@ case "$FLAVOR" in
         SUFFIX="-phosh"
         ;;
     kde)
-        EXTRA_PACKAGES="kde-plasma-desktop,systemsettings,plasma-nm,plasma-pa,powerdevil,kscreen,bluedevil,maliit-keyboard,sddm,konsole,dolphin,libgl1-mesa-dri,mesa-utils,fonts-dejavu-core"
+        EXTRA_PACKAGES="plasma-mobile-full,sddm,konsole,libgl1-mesa-dri,mesa-utils"
         DM_SERVICE="sddm.service"
         RAW_SIZE="4200M"
         SUFFIX="-kde"
@@ -155,7 +155,7 @@ if [ -n "$DM_SERVICE" ]; then
         cat > /etc/sddm.conf.d/autologin.conf << 'EOF'
 [Autologin]
 User=debian
-Session=plasma
+Session=plasma-mobile
 EOF
     fi
     if [ "$FLAVOR" = "lxqt" ]; then

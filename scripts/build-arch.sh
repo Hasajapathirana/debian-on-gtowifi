@@ -10,10 +10,11 @@ MOD_DIR="${MOD_DIR:-$BUILD_DIR/kernel-modules}"
 FW_DIR="${FW_DIR:-$BUILD_DIR/firmware}"
 RELEASE_COMPRESS="${RELEASE_COMPRESS:-0}"
 RAW_SIZE=3500M
+SUFFIX=phosh
 
 
 LK2ND_URL="https://github.com/msm8916-mainline/lk2nd/releases/download/23.1/lk2nd-msm8952.img"
-echo "[*] Building Arch ARM64 flavor: $FLAVOR"
+echo "[*] Building Arch ARM64 flavor: Phosh"
 
 [ -f "$KBUILD_DIR/arch/arm64/boot/Image" ] || { echo "Run scripts/build-kernel.sh first"; exit 1; }
 if [ ! -d "$FW_DIR/wlan/prima" ]; then

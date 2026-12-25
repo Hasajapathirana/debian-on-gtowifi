@@ -57,7 +57,7 @@ sudo chmod 755 "$ROOTFS/usr/local/sbin/gtowifi-usb-gadget.sh" \
                "$ROOTFS/usr/local/bin/gtowifi-vol"
 
 echo "[*] Configuring Arch Linux users, locales, SSH, and systemd services..."
-arch-chroot "$ROOTFS" /bin/bash -euxc "
+sudo arch-chroot "$ROOTFS" /bin/bash -euxc "
 sed -i 's/^#DisableSandboxFilesystem/DisableSandboxFilesystem/; s/^#DisableSandboxSyscalls/DisableSandboxSyscalls/' /etc/pacman.conf
 pacman-key --init
 pacman-key --populate archlinuxarm

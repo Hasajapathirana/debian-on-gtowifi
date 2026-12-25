@@ -78,7 +78,7 @@ LANG=en_US.UTF-8
 EOF
 echo 'root:arch' | chpasswd
 if ! id -u arch >/dev/null 2>&1; then
-    useradd -m -s /bin/bash -G wheel,audio,video,render,input,bluetooth arch
+    useradd -m -s /bin/bash -G wheel,audio,video,render,input arch
 fi
 echo 'arch:arch' | chpasswd
 chown -R arch:arch /home/arch
@@ -97,7 +97,7 @@ systemctl enable NetworkManager.service
 systemctl enable bluetooth.service
 systemctl enable systemd-timesyncd.service
 systemctl enable zramswap.service 2>/dev/null || true
-pacman -S --needed phosh phoc squeekboard mesa ttf-dejavu kgx kbd --noconfirm
+pacman -S --needed phosh phoc squeekboard mesa mesa-utils ttf-dejavu gnome-console kbd --noconfirm
 systemctl enable phosh.service"
 trap 'sudo umount "$ROOTFS" 2>/dev/null || true' EXIT
 

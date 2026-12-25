@@ -56,6 +56,7 @@ sudo chmod 755 "$ROOTFS/usr/local/sbin/gtowifi-usb-gadget.sh" \
                "$ROOTFS/usr/local/bin/rotate-screen" \
                "$ROOTFS/usr/local/bin/gtowifi-vol"
 sudo mount --bind "$ROOTFS" "$ROOTFS"
+trap 'sudo umount "$ROOTFS" 2>/dev/null || true' EXIT
 echo "[*] Configuring Arch Linux users, locales, SSH, and systemd services..."
 sudo arch-chroot "$ROOTFS" /bin/bash -euxc "
 sed -i 's/^#DisableSandboxFilesystem/DisableSandboxFilesystem/; s/^#DisableSandboxSyscalls/DisableSandboxSyscalls/' /etc/pacman.conf

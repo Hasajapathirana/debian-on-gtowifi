@@ -55,7 +55,7 @@ sudo chmod 755 "$ROOTFS/usr/local/sbin/gtowifi-usb-gadget.sh" \
                "$ROOTFS/usr/local/bin/gtowifi-touch-sync" \
                "$ROOTFS/usr/local/bin/rotate-screen" \
                "$ROOTFS/usr/local/bin/gtowifi-vol"
-
+sudo mount --bind "$ROOTFS" "$ROOTFS"
 echo "[*] Configuring Arch Linux users, locales, SSH, and systemd services..."
 sudo arch-chroot "$ROOTFS" /bin/bash -euxc "
 sed -i 's/^#DisableSandboxFilesystem/DisableSandboxFilesystem/; s/^#DisableSandboxSyscalls/DisableSandboxSyscalls/' /etc/pacman.conf
@@ -98,6 +98,7 @@ systemctl enable systemd-timesyncd.service
 systemctl enable zramswap.service 2>/dev/null || true
 pacman -S --needed phosh phoc squeekboard mesa ttf-dejavu kgx kbd --noconfirm
 systemctl enable phosh.service"
+trap 'sudo umount "$ROOTFS" 2>/dev/null || true' EXIT
 
 echo "[*] Building /boot (ext2 cache image for lk2nd extlinux)..."
 BOOT_TREE="$BUILD_DIR/boot-tree"

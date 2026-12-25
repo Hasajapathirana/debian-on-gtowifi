@@ -63,7 +63,7 @@ sed -i 's/^#DisableSandboxFilesystem/DisableSandboxFilesystem/; s/^#DisableSandb
 pacman-key --init
 pacman-key --populate archlinuxarm
 pacman -Syu --noconfirm
-pacman -S --needed --noconfirm systemd dbus kmod sudo glibc tzdata ca-certificates openssh networkmanager wpa_supplicant wireless_tools wireless-regdb iw rfkill bluez udhcpd zram-generator e2fsprogs parted iproute2 iputils curl wget nano htop evtest usbutils i2c-tools alsa-utils alsa-ucm-conf pipewire pipewire-pulse pipewire-alsa wireplumber polkit fastfetch
+pacman -S --needed --noconfirm systemd dbus kmod sudo glibc tzdata ca-certificates openssh networkmanager wpa_supplicant wireless_tools wireless-regdb iw rfkill bluez zram-generator e2fsprogs parted iproute2 iputils curl wget nano htop evtest usbutils i2c-tools alsa-utils alsa-ucm-conf pipewire pipewire-pulse pipewire-alsa wireplumber polkit fastfetch
 echo 'sm-t290' > /etc/hostname
 cat > /etc/hosts << 'EOF'
 127.0.0.1 localhost

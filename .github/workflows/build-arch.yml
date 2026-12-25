@@ -60,11 +60,11 @@ jobs:
         
       - name: Free runner disk space
         run: |
-          dh -h
+          df -h
           sudo rm -rf /opt/*
           sudo rm -rf /usr/share/dotnet
           sudo rm -rf "/usr/local/share/boost"
-          dh -h
+          df -h
 
       - name: Install Arch rootfs build dependencies
         run: |

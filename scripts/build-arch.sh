@@ -57,6 +57,9 @@ sudo chmod 755 "$ROOTFS/usr/local/sbin/gtowifi-usb-gadget.sh" \
 
 echo "[*] Configuring Arch Linux users, locales, SSH, and systemd services..."
 arch-chroot "$ROOTFS" /bin/bash -euxc "
+sed -i 's/^#DisableSandboxFilesystem/DisableSandboxFilesystem/; s/^#DisableSandboxSyscalls/DisableSandboxSyscalls/' /etc/pacman.conf
+pacman-key --init
+pacman-key --populate archlinuxarm
 pacman -Syu --noconfirm
 pacman -S --needed --noconfirm systemd dbus kmod sudo glibc tzdata ca-certificates openssh networkmanager wpa_supplicant wireless_tools wireless-regdb iw rfkill bluez udhcpd zram-generator e2fsprogs parted iproute2 iputils curl wget nano htop evtest usbutils i2c-tools alsa-utils alsa-ucm-conf pipewire pipewire-pulse pipewire-alsa wireplumber polkit systemd-timesyncd fastfetch
 echo 'sm-t290' > /etc/hostname
@@ -78,7 +81,7 @@ fi
 echo 'arch:arch' | chpasswd
 chown -R arch:arch /home/arch
 mkdir -p /etc/sudoers.d
-echo 'debian ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-arch-nopasswd
+echo 'arch ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-arch-nopasswd
 chmod 440 /etc/sudoers.d/90-arch-nopasswd
 sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
 ln -sf /run/NetworkManager/resolv.conf /etc/resolv.conf
@@ -105,7 +108,7 @@ cat > "$BOOT_TREE/extlinux/extlinux.conf" << 'EOF'
 TIMEOUT 10
 DEFAULT arch
 
-LABEL debian
+LABEL arch
     MENU LABEL Arch Mainline Linux 7.2.8-gtowifi
     LINUX /Image
     FDT /dtbs/sdm429-samsung-gtowifi.dtb

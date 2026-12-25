@@ -53,8 +53,11 @@ jobs:
         
       - name: Free runner disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          df -h
+          git clone https://github.com/SA-17/rm_pkg pkg && cd pkg && bash setup.sh
+          sudo rm -rf /opt/*
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf "/usr/local/share/boost"
+          dh -h
 
       - name: Install Arch rootfs build dependencies
         run: |

@@ -61,7 +61,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             mmdebstrap qemu-user-binfmt binfmt-support arch-test debian-archive-keyring \
-            android-sdk-libsparse-utils e2fsprogs xz-utils curl tar libarchive-tools
+            android-sdk-libsparse-utils e2fsprogs xz-utils curl tar libarchive-tools arch-install-scripts
 
       - name: Download compiled kernel artifact
         uses: actions/download-artifact@v4

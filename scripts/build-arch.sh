@@ -10,7 +10,7 @@ MOD_DIR="${MOD_DIR:-$BUILD_DIR/kernel-modules}"
 FW_DIR="${FW_DIR:-$BUILD_DIR/firmware}"
 RELEASE_COMPRESS="${RELEASE_COMPRESS:-0}"
 RAW_SIZE=3500M
-SUFFIX=phosh
+SUFFIX=-phosh
 
 
 LK2ND_URL="https://github.com/msm8916-mainline/lk2nd/releases/download/23.1/lk2nd-msm8952.img"
@@ -56,7 +56,7 @@ sudo chmod 755 "$ROOTFS/usr/local/sbin/gtowifi-usb-gadget.sh" \
                "$ROOTFS/usr/local/bin/rotate-screen" \
                "$ROOTFS/usr/local/bin/gtowifi-vol"
 sudo mount --bind "$ROOTFS" "$ROOTFS"
-trap 'sudo umount "$ROOTFS" 2>/dev/null || true' EXIT
+trap 'sudo umount -R "$ROOTFS" 2>/dev/null || true' EXIT
 echo "[*] Configuring Arch Linux users, locales, SSH, and systemd services..."
 sudo arch-chroot "$ROOTFS" /bin/bash -euxc "
 sed -i 's/^#DisableSandboxFilesystem/DisableSandboxFilesystem/; s/^#DisableSandboxSyscalls/DisableSandboxSyscalls/' /etc/pacman.conf
@@ -86,7 +86,6 @@ mkdir -p /etc/sudoers.d
 echo 'arch ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-arch-nopasswd
 chmod 440 /etc/sudoers.d/90-arch-nopasswd
 sed -i 's/^# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
-ln -sf /run/NetworkManager/resolv.conf /etc/resolv.conf
 [ -f /etc/ssh/ssh_host_ed25519_key ] || ssh-keygen -A
 pacman -R --noconfirm linux-aarch64
 systemctl enable gtowifi-usb-gadget.service
@@ -99,8 +98,9 @@ systemctl enable systemd-timesyncd.service
 systemctl enable zramswap.service 2>/dev/null || true
 pacman -S --needed phosh phoc squeekboard mesa mesa-utils ttf-dejavu gnome-console kbd --noconfirm
 systemctl enable phosh.service"
-trap 'sudo umount "$ROOTFS" 2>/dev/null || true' EXIT
-
+sudo umount -R "$ROOTFS"
+trap - EXIT
+sudo ln -sf /run/NetworkManager/resolv.conf "$ROOTFS/etc/resolv.conf"
 echo "[*] Building /boot (ext2 cache image for lk2nd extlinux)..."
 BOOT_TREE="$BUILD_DIR/boot-tree"
 rm -rf "$BOOT_TREE"

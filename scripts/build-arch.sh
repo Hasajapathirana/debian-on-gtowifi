@@ -96,8 +96,8 @@ systemctl enable NetworkManager.service
 systemctl enable bluetooth.service
 systemctl enable systemd-timesyncd.service
 systemctl enable zramswap.service 2>/dev/null || true
-pacman -S --needed phosh phoc squeekboard mesa mesa-utils ttf-dejavu gnome-console kbd --noconfirm
-systemctl enable phosh.service"
+pacman -S --needed phosh phoc squeekboard mesa mesa-utils ttf-dejavu gnome-console kbd linux-firmware-qcom gnome-control-center gdm --noconfirm
+systemctl enable gdm"
 sudo umount -R "$ROOTFS"
 trap - EXIT
 sudo ln -sf /run/NetworkManager/resolv.conf "$ROOTFS/etc/resolv.conf"

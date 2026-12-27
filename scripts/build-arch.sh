@@ -63,7 +63,7 @@ sed -i 's/^#DisableSandboxFilesystem/DisableSandboxFilesystem/; s/^#DisableSandb
 pacman-key --init
 pacman-key --populate archlinuxarm
 pacman -Syu --noconfirm
-pacman -S --noconfirm systemd dbus kmod sudo glibc tzdata dnsmasq ca-certificates openssh networkmanager wpa_supplicant wireless_tools wireless-regdb iw bluez zram-generator e2fsprogs parted iproute2 iputils curl wget nano htop evtest usbutils i2c-tools alsa-utils alsa-ucm-conf pipewire pipewire-pulse pipewire-alsa wireplumber polkit fastfetch
+pacman -S --noconfirm systemd dbus kmod sudo mesa mesa-utils kbd linux-firmware-qcom glibc tzdata dnsmasq ca-certificates openssh networkmanager wpa_supplicant wireless_tools wireless-regdb iw bluez zram-generator e2fsprogs parted iproute2 iputils curl wget nano htop evtest usbutils i2c-tools alsa-utils alsa-ucm-conf pipewire pipewire-pulse pipewire-alsa wireplumber polkit fastfetch
 echo 'sm-t290' > /etc/hostname
 cat > /etc/hosts << 'EOF'
 127.0.0.1 localhost
@@ -95,9 +95,7 @@ systemctl enable sshd.service
 systemctl enable NetworkManager.service
 systemctl enable bluetooth.service
 systemctl enable systemd-timesyncd.service
-systemctl enable zramswap.service 2>/dev/null || true
-pacman -S phosh phoc squeekboard mesa mesa-utils ttf-dejavu gnome-console kbd linux-firmware-qcom gnome-control-center sddm --noconfirm
-systemctl enable sddm"
+systemctl enable zramswap.service 2>/dev/null || true"
 sudo umount -R "$ROOTFS"
 trap - EXIT
 sudo ln -sf /run/NetworkManager/resolv.conf "$ROOTFS/etc/resolv.conf"
@@ -141,12 +139,5 @@ if [ "$RELEASE_COMPRESS" = "1" ]; then
     echo "[*] Compressing release artifacts with xz -T0..."
     xz -T0 -k -f "$OUT_DIR/arch-boot-cache.img"
     xz -T0 -k -f "$ROOTFS_SIMG"
-    (
-        cd "$OUT_DIR"
-        sha256sum lk2nd-msm8952.img \
-                  arch-boot-cache.img.xz \
-                  "$(basename "$ROOTFS_SIMG").xz" > "SHA256SUMS${SUFFIX}.txt"
-    )
-fi
 
 ls -lh "$OUT_DIR"

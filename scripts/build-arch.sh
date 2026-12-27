@@ -10,7 +10,7 @@ MOD_DIR="${MOD_DIR:-$BUILD_DIR/kernel-modules}"
 FW_DIR="${FW_DIR:-$BUILD_DIR/firmware}"
 RELEASE_COMPRESS="${RELEASE_COMPRESS:-0}"
 RAW_SIZE=4200M
-SUFFIX=-phosh
+SUFFIX=-cli
 
 
 LK2ND_URL="https://github.com/msm8916-mainline/lk2nd/releases/download/23.1/lk2nd-msm8952.img"

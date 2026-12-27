@@ -108,7 +108,6 @@ jobs:
           gh release upload "$TAG" --clobber \
             out/lk2nd-msm8952.img \
             out/arch-boot-cache.img.xz \
-            out/arch-rootfs-phosh.simg.xz \
-            out/SHA256SUMS-phosh.txt
+            out/arch-rootfs-cli.simg.xz \
 
           gh release edit "$TAG" --draft=false --target main

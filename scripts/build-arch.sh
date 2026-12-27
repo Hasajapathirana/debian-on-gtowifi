@@ -134,10 +134,7 @@ truncate -s "$RAW_SIZE" "$RAW_IMG"
 sudo /usr/sbin/mkfs.ext4 -q -L arch-root -O ^metadata_csum_seed -d "$ROOTFS" "$RAW_IMG"
 img2simg "$RAW_IMG" "$ROOTFS_SIMG"
 rm -f "$RAW_IMG"
-
-if [ "$RELEASE_COMPRESS" = "1" ]; then
-    echo "[*] Compressing release artifacts with xz -T0..."
-    xz -T0 -k -f "$OUT_DIR/arch-boot-cache.img"
-    xz -T0 -k -f "$ROOTFS_SIMG"
-
+echo "[*] Compressing release artifacts with xz -T0..."
+xz -T0 -k -f "$OUT_DIR/arch-boot-cache.img"
+xz -T0 -k -f "$ROOTFS_SIMG"
 ls -lh "$OUT_DIR"

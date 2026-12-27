@@ -150,7 +150,7 @@ rm -rf "$ODIN_STAGE"
 if [ "$RELEASE_COMPRESS" = "1" ]; then
     echo "[*] Compressing release artifacts with xz -T0..."
     xz -T0 -k -f "$OUT_DIR/arch-boot-cache.img"
-    xz -T0 -k -f "$ROOTFS_SIMG"
+    xz -T0 -9e -v -k -f "$ROOTFS_SIMG"
     xz -T0 -k -f "$ODIN_TAR"
     (
         cd "$OUT_DIR"

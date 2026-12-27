@@ -9,7 +9,7 @@ KBUILD_DIR="${KBUILD_DIR:-$BUILD_DIR/kernel-out}"
 MOD_DIR="${MOD_DIR:-$BUILD_DIR/kernel-modules}"
 FW_DIR="${FW_DIR:-$BUILD_DIR/firmware}"
 RELEASE_COMPRESS="${RELEASE_COMPRESS:-0}"
-RAW_SIZE=6000M
+RAW_SIZE=3500M
 SUFFIX=-phosh
 
 
@@ -63,7 +63,7 @@ sed -i 's/^#DisableSandboxFilesystem/DisableSandboxFilesystem/; s/^#DisableSandb
 pacman-key --init
 pacman-key --populate archlinuxarm
 pacman -Syu --noconfirm
-pacman -S --needed --noconfirm systemd dbus kmod sudo glibc tzdata ca-certificates openssh networkmanager wpa_supplicant wireless_tools wireless-regdb iw bluez zram-generator e2fsprogs parted iproute2 iputils curl wget nano htop evtest usbutils i2c-tools alsa-utils alsa-ucm-conf pipewire pipewire-pulse pipewire-alsa wireplumber polkit fastfetch
+pacman -S --noconfirm systemd dbus kmod sudo glibc tzdata dnsmasq ca-certificates openssh networkmanager wpa_supplicant wireless_tools wireless-regdb iw bluez zram-generator e2fsprogs parted iproute2 iputils curl wget nano htop evtest usbutils i2c-tools alsa-utils alsa-ucm-conf pipewire pipewire-pulse pipewire-alsa wireplumber polkit fastfetch
 echo 'sm-t290' > /etc/hostname
 cat > /etc/hosts << 'EOF'
 127.0.0.1 localhost
@@ -96,7 +96,7 @@ systemctl enable NetworkManager.service
 systemctl enable bluetooth.service
 systemctl enable systemd-timesyncd.service
 systemctl enable zramswap.service 2>/dev/null || true
-pacman -S --needed phosh phoc squeekboard mesa mesa-utils ttf-dejavu gnome-console kbd linux-firmware-qcom gnome-control-center gdm --noconfirm
+pacman -S phosh phoc squeekboard mesa mesa-utils ttf-dejavu gnome-console kbd linux-firmware-qcom gnome-control-center gdm --noconfirm
 systemctl enable gdm"
 sudo umount -R "$ROOTFS"
 trap - EXIT
@@ -137,27 +137,15 @@ sudo /usr/sbin/mkfs.ext4 -q -L arch-root -O ^metadata_csum_seed -d "$ROOTFS" "$R
 img2simg "$RAW_IMG" "$ROOTFS_SIMG"
 rm -f "$RAW_IMG"
 
-echo "[*] Creating Odin-compatible tar archive (boot.img + cache.img + userdata.img)..."
-ODIN_STAGE="$BUILD_DIR/odin-stage"
-rm -rf "$ODIN_STAGE"
-mkdir -p "$ODIN_STAGE"
-ln -f "$OUT_DIR/lk2nd-msm8952.img" "$ODIN_STAGE/boot.img"
-ln -f "$OUT_DIR/arch-boot-cache.img" "$ODIN_STAGE/cache.img"
-ln -f "$ROOTFS_SIMG" "$ODIN_STAGE/userdata.img"
-tar -cf "$ODIN_TAR" -C "$ODIN_STAGE" boot.img cache.img userdata.img
-rm -rf "$ODIN_STAGE"
-
 if [ "$RELEASE_COMPRESS" = "1" ]; then
     echo "[*] Compressing release artifacts with xz -T0..."
     xz -T0 -k -f "$OUT_DIR/arch-boot-cache.img"
-    xz -T0 -9e -v -k -f "$ROOTFS_SIMG"
-    xz -T0 -k -f "$ODIN_TAR"
+    xz -T0 -k -f "$ROOTFS_SIMG"
     (
         cd "$OUT_DIR"
         sha256sum lk2nd-msm8952.img \
                   arch-boot-cache.img.xz \
-                  "$(basename "$ROOTFS_SIMG").xz" \
-                  "$(basename "$ODIN_TAR").xz" > "SHA256SUMS${SUFFIX}.txt"
+                  "$(basename "$ROOTFS_SIMG").xz" > "SHA256SUMS${SUFFIX}.txt"
     )
 fi
 

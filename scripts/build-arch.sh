@@ -9,7 +9,7 @@ KBUILD_DIR="${KBUILD_DIR:-$BUILD_DIR/kernel-out}"
 MOD_DIR="${MOD_DIR:-$BUILD_DIR/kernel-modules}"
 FW_DIR="${FW_DIR:-$BUILD_DIR/firmware}"
 RELEASE_COMPRESS="${RELEASE_COMPRESS:-0}"
-RAW_SIZE=3500M
+RAW_SIZE=4200M
 SUFFIX=-phosh
 
 
@@ -96,8 +96,8 @@ systemctl enable NetworkManager.service
 systemctl enable bluetooth.service
 systemctl enable systemd-timesyncd.service
 systemctl enable zramswap.service 2>/dev/null || true
-pacman -S phosh phoc squeekboard mesa mesa-utils ttf-dejavu gnome-console kbd linux-firmware-qcom gnome-control-center gdm --noconfirm
-systemctl enable gdm"
+pacman -S phosh phoc squeekboard mesa mesa-utils ttf-dejavu gnome-console kbd linux-firmware-qcom gnome-control-center sddm --noconfirm
+systemctl enable sddm"
 sudo umount -R "$ROOTFS"
 trap - EXIT
 sudo ln -sf /run/NetworkManager/resolv.conf "$ROOTFS/etc/resolv.conf"

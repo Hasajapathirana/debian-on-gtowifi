@@ -81,6 +81,30 @@ ssh arch@172.16.42.1
 # Default password : arch
 ```
 
+### Install KDE Plasma Mobile
+Connect Tab via SSH ( KDE Plasma Mobile included image will be released soon along with some other UIs they will work linux-firmware-qcom is present with mesa)
+
+```bash
+sudo pacman -Syu --needed \
+  mesa \
+  plasma-mobile plasma-settings plasma-keyboard qt6-virtualkeyboard plasma-login-manager \
+  plasma-workspace-wallpapers breeze breeze-icons ocean-sound-theme \
+  noto-fonts noto-fonts-emoji \
+  discover flatpak packagekit-qt6 xdg-desktop-portal-kde xdg-desktop-portal-gtk \
+  networkmanager bluez bluedevil kscreen iio-sensor-proxy upower power-profiles-daemon \
+  pipewire wireplumber pipewire-pulse \
+  polkit-kde-agent kwallet-pam xdg-user-dirs \
+  gst-plugins-good gst-plugins-bad gst-libav \
+  qmlkonsole dolphin kclock kalk kweather krecorder qrca \
+  koko plasma-camera okular elisa angelfish merkuro marknote \
+  neochat tokodon plasmatube audiotube kasts itinerary \
+  spectacle ark kate
+sudo systemctl enable plasmalogin
+sudo sed -i 's/function setTaskOffsetValue(value: int, immediately = false/function setTaskOffsetValue(value, immediately = false/' /usr/share/kwin/effects/mobiletaskswitcher/contents/ui/TaskList.qml
+qdbus6 org.kde.KWin /KWin reconfigure
+
+```
+
 ---
 
 ## Documentation

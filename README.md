@@ -1,22 +1,13 @@
-# Debian 13 (Trixie) + Mainline Linux on Samsung Galaxy Tab A 8.0 (2019) — SM-T290 (`gtowifi`)
+# Arch + Mainline Linux on Samsung Galaxy Tab A 8.0 (2019) — SM-T290 (`gtowifi`)
 
-> **Türkçe rehber için:** [docs/README.tr.md](docs/README.tr.md)
->
+
 > **Disclaimer:** Unlocking the bootloader and flashing custom bootloaders (`lk2nd`), kernels, or system images carries inherent risk — including permanent data loss, soft/hard bricks, or voided warranty. **Proceed entirely at your own risk.** The authors and contributors are not responsible for any damage to your device.
 
 Pure **Debian GNU/Linux 13 (Trixie) ARM64** with **XFCE 4.20** running on **Mainline Linux 7.2.8** via `lk2nd` + `extlinux.conf` on the **Samsung Galaxy Tab A 8.0 (2019) Wi-Fi** (`SM-T290`, codename `gtowifi`, Qualcomm Snapdragon 429 / `SDM429`).
 
 Includes a custom mainline DRM panel driver for the **`jd9367_wxga_video_txd`** display variant (extracted from stock DTBO), full hardware 3D acceleration, stereo audio via PipeWire + ALSA UCM2, hardware video decode/encode, accelerometer/sensors, USB CDC-ECM Ethernet + SSH out of the box, 4-way touchscreen rotation sync, and true `RPM vmin` deep suspend (`s2idle`).
 
-## Screenshots
 
-| XFCE 4.20 Desktop (1280×800 Landscape) | `fastfetch` & Freedreno OpenGL 3.1 |
-| :---: | :---: |
-| ![XFCE Desktop on SM-T290](docs/images/xfce-desktop.png) | ![fastfetch and OpenGL on SM-T290](docs/images/fastfetch.png) |
-| **KDE Plasma 6.3 (Wayland, 1280×800)** | **KDE `fastfetch` & Freedreno OpenGL 3.1** |
-| ![KDE Plasma Desktop on SM-T290](docs/images/kde-desktop.png) | ![KDE fastfetch and OpenGL on SM-T290](docs/images/kde-fastfetch.png) |
-
----
 
 ## Hardware Status
 
@@ -42,24 +33,11 @@ Includes a custom mainline DRM panel driver for the **`jd9367_wxga_video_txd`** 
 ## Installation (Two Methods)
 
 ### Method 1: Prebuilt Release — One-Shot Download Mode (Odin / Heimdall)
-No compiling required! Download the ready-to-flash images from the [**GitHub Releases**](https://github.com/Kerem4838/debian-on-gtowifi/releases/latest) page (for `jd9367_wxga_video_txd` units, with all fixes pre-installed):
+No compiling required! Download the ready-to-flash images from the [**GitHub Releases**](https://github.com/Hasajapathirana/arch-on-gtowifi/releases/latest) page (for `jd9367_wxga_video_txd` units, with all fixes pre-installed):
 
-- **Windows (Odin3 — Single File):**
-  1. Download and extract `gtowifi-debian-xfce-odin.tar.xz` (or `-cli` / `-lxqt` / `-kde` / `-phosh` / `-gnome`) → `.tar` (contains `boot.img` [`lk2nd`], `cache.img` [`/boot`], and `userdata.img` [Debian rootfs]).
-  2. Boot the unlocked tablet into **Samsung Download Mode** (**Vol+ + Vol-** + USB).
-  3. Load `gtowifi-debian-xfce-odin.tar` in Odin3's **AP** slot and click **Start**.
-- **Linux (Heimdall + `lk2nd` Fastboot — Recommended on Linux):**
-  *(Heimdall hits a ~30 MB Samsung Loke transfer limit on large `USERDATA` images on SM-T290, so flash `BOOT` + `CACHE` in Download Mode, then `USERDATA` in `lk2nd` fastboot:)*
-  ```bash
-  xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
-  sudo heimdall flash --BOOT lk2nd-msm8952.img --CACHE debian-boot-cache.img
-  # Hold Vol- while rebooting to enter lk2nd fastboot, then:
-  fastboot flash userdata debian-rootfs-xfce.simg
-  fastboot reboot
-  ```
 - **From `lk2nd` Fastboot (if `lk2nd` is already installed):**
   ```bash
-  xz -dk debian-boot-cache.img.xz debian-rootfs-xfce.simg.xz
+  xz -dk arch-boot-cache.img.xz arch-rootfs-cli.simg.xz
   fastboot flash cache debian-boot-cache.img
   fastboot flash userdata debian-rootfs-xfce.simg
   fastboot reboot
@@ -83,8 +61,8 @@ sudo apt-get install -y \
 
 #### 2. Extract Firmware, Build Kernel & Build Debian Images
 ```bash
-git clone https://github.com/Kerem4838/debian-on-gtowifi.git
-cd debian-on-gtowifi
+git clone https://github.com/Hasajapathirana/arch-on-gtowifi.git
+cd arch-on-gtowifi
 
 # 1) Extract firmware from your tablet (in lk2nd fastboot mode, or pass a folder with apnhlos.img, modem.img, persist.img)
 ./scripts/extract-firmware.sh
@@ -92,30 +70,15 @@ cd debian-on-gtowifi
 # 2) Clone yarons/linux_msm89x7, apply SM-T290 patches, and compile Image + DTB + modules
 ./scripts/build-kernel.sh
 
-# 3) Build Debian 13 (Trixie) rootfs, boot image, sparse userdata image, and Odin .tar
-#    Optional FLAVOR: xfce (default, tested), cli (tested), lxqt / kde / phosh / gnome (untested)
-./scripts/build-debian.sh
-# Example: FLAVOR=lxqt ./scripts/build-debian.sh
+# 3) Build Debian 13 (Trixie) rootfs, boot image, sparse userdata image.
+./scripts/build-arch.sh
 ```
-
-#### 3. Flash to SM-T290
-- **From Samsung Download Mode (Heimdall / Odin — flashes `lk2nd` + Debian in one shot):**
-  ```bash
-  ./scripts/flash-download-mode.sh
-  ```
-  *(Or flash `out/gtowifi-debian-xfce-odin.tar` in the `AP` slot using Odin on Windows.)*
-- **From `lk2nd` Fastboot (if `lk2nd` is already installed):**
-  ```bash
-  ./scripts/flash-fastboot.sh
-  ```
-
----
 
 ### Connect via USB Ethernet & SSH
 Plug the tablet into your PC via USB (no OTG adapter needed). Your PC gets an IP in `172.16.42.0/24` automatically:
 ```bash
-ssh debian@172.16.42.1
-# Default password (both debian and root): debian
+ssh arch@172.16.42.1
+# Default password : arch
 ```
 
 ---
@@ -124,8 +87,7 @@ ssh debian@172.16.42.1
 - **[Full Installation Guide (Bootloader Unlock → lk2nd → Download Mode / Fastboot)](docs/INSTALLATION.md)**
 - **[USB Ethernet, SSH & Wi-Fi Guide](docs/USB-ETHERNET-SSH.md)**
 - **[Hardware Fixes, Kernel Patches & ramoops Debugging](docs/HARDWARE-AND-FIXES.md)**
-- **[Türkçe Kurulum ve Kullanım Rehberi](docs/README.tr.md)**
-- **Sister Project (Void Linux / `runit`):** [**`Kerem4838/void-on-gtowifi`**](https://github.com/Kerem4838/void-on-gtowifi)
+
 
 ## Credits & Acknowledgments
 - **Kerem ([`Kerem4838`](https://github.com/Kerem4838))** — Maintainer, hardware testing on SM-T290, `jd9367_wxga_video_txd` panel driver integration, userspace/hardware fixes (4-way touch sync, ALSA UCM2, PipeWire QDSP6, USB gadget, volume keys, `s2idle`), and automated release builds
